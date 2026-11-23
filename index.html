@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Paylaşım Masası</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Playfair+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=DM+Mono:wght@400&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+/* Layout: portfolyo sitesiyle aynı dil — 12 sütunlu ızgara, 48px üst çubuk, kırmızı numaralı bölümler;
+   solda ayarlar (1–7), sağda yapışkan telefon önizlemesi (8–12). Tek görünümlü açık tasarım. */
+:root{
+  color-scheme:light;
+  --paper:#f4f2ee; --ink:#1d1c1a; --red:#a3201b;
+  --muted:#8a8884; --line:#d6d4d0; --faint:rgba(29,28,26,.05);
+  --font:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --gx:clamp(16px,3vw,40px); --gap:clamp(12px,2vw,24px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(56px + env(safe-area-inset-top, 0px))}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:400;font-size:14px;line-height:1.55;letter-spacing:-.003em;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:20;background:var(--paper)}
+::selection{background:var(--red);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);
+  padding-left:max(var(--gx), env(safe-area-inset-left, 0px));padding-right:max(var(--gx), env(safe-area-inset-right, 0px))}
+
+/* arka plan çizim ızgarası */
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-grid i{display:block;height:100%;border-left:1px solid var(--faint)}
+.bg-grid i:last-child{border-right:1px solid var(--faint)}
+.bg-grid i:nth-child(4){border-left-color:rgba(163,32,27,.18)}
+.bar,.hero,.work,.foot{position:relative;z-index:1}
+
+/* üst çubuk */
+.bar{position:sticky;top:env(safe-area-inset-top, 0px);z-index:10;background:var(--paper);border-bottom:1px solid var(--line);height:48px;align-items:center;font-size:12.5px}
+.bar .who{grid-column:1/4;font-weight:500}
+.bar nav{grid-column:4/10;display:flex;gap:clamp(14px,2.4vw,32px)}
+.bar nav a{color:var(--muted);text-decoration:none;transition:color .2s}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a span{color:var(--red);margin-right:6px}
+.tabs{display:flex;gap:2px;align-items:center}
+.bar .tabs{grid-column:10/13;justify-self:end}
+.tabs button{font:inherit;font-size:12.5px;background:none;border:0;cursor:pointer;color:var(--muted);padding:4px 6px}
+.tabs button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.tabs button:hover{color:var(--ink)}
+
+/* giriş */
+.hero{padding-top:clamp(40px,6vw,88px);padding-bottom:clamp(32px,4vw,56px);row-gap:20px}
+.hero h1{grid-column:1/10;font-weight:300;font-size:clamp(3rem,8vw,7.5rem);line-height:.86;letter-spacing:-.055em;margin:0 0 0 -.05em}
+.hero h1 i{font-style:normal;color:var(--red)}
+.hero .sub{grid-column:1/7;font-weight:300;font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.4;max-width:34ch;margin:0}
+.hero .meta{grid-column:7/13;align-self:end;justify-self:end;text-align:right;font-size:12.5px;color:var(--muted);margin:0}
+
+/* çalışma alanı */
+.work{align-items:start;padding-bottom:clamp(72px,10vw,140px)}
+.controls{grid-column:1/8;min-width:0}
+.preview-col{grid-column:8/13;position:sticky;top:calc(48px + 24px + env(safe-area-inset-top, 0px));display:flex;flex-direction:column;gap:14px;align-items:center;min-width:0}
+
+.sec{border-top:1px solid var(--ink);padding-top:14px;padding-bottom:clamp(40px,5vw,64px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);column-gap:var(--gap)}
+.sec-h{font-size:12.5px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sec-h b{font-weight:400;display:flex;gap:10px}
+.sec-h b span{color:var(--red)}
+.sec-body{position:relative;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sec-body::before{content:"";position:absolute;left:0;top:-15px;width:56px;height:3px;background:var(--red)}
+.sub-label{font-size:12.5px;color:var(--muted)}
+.row{display:flex;gap:var(--gap);flex-wrap:wrap}
+.row > *{flex:1 1 150px;min-width:0}
+
+label.f{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}
+label.f small{color:var(--muted);opacity:.85}
+input[type=text],textarea{font:inherit;font-size:15px;font-weight:300;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;width:100%}
+input[type=text]:focus,textarea:focus{outline:none;border-bottom-color:var(--red)}
+textarea{resize:vertical;min-height:56px;line-height:1.45}
+button:focus-visible,.tpl:focus-visible{outline:1.5px solid var(--red);outline-offset:3px}
+input[type=range]{width:100%;accent-color:var(--red)}
+.color{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer}
+.color input{width:22px;height:22px;border:1px solid var(--line);border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
+.color input::-webkit-color-swatch-wrapper{padding:0}.color input::-webkit-color-swatch{border:0;border-radius:50%}
+.color input::-moz-color-swatch{border:0;border-radius:50%}
+
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:24px var(--gap)}
+.tpl{border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:8px}
+.tpl .thumb{overflow:hidden;position:relative;background:var(--line);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.tpl .thumb > div{position:absolute;left:0;top:0;transform-origin:0 0}
+.tpl:hover .thumb{transform:translateY(-2px)}
+.tpl .cap{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:12.5px;line-height:1.3}
+.tpl .cap .no{color:var(--red)}
+.tpl[aria-pressed="true"] .thumb{box-shadow:0 0 0 2px var(--red)}
+.tpl[aria-pressed="true"] .cap span:last-child{font-weight:500}
+
+.link{font:inherit;font-size:12.5px;border:0;background:none;color:var(--ink);padding:0 0 2px;cursor:pointer;border-bottom:1.5px solid var(--red);transition:color .2s}
+.link:hover{color:var(--red)}
+.btn{font:inherit;font-size:13px;border:1px solid var(--ink);border-radius:0;padding:10px 22px;cursor:pointer;background:transparent;color:var(--ink);transition:background .2s,color .2s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--red);border-color:var(--red);color:var(--paper)}
+.btn.solid:hover{background:var(--ink);border-color:var(--ink)}
+.file{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.counter{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;gap:18px;flex-wrap:wrap}
+.counter .warn{color:var(--red);font-weight:500}
+
+/* telefon */
+.phone{width:100%;max-width:360px;border:1px solid var(--line);border-radius:36px;padding:8px;background:var(--paper)}
+.screen{border-radius:28px;overflow:hidden;background:#fff;color:#111;position:relative;font-family:var(--font)}
+.fd-head{display:flex;align-items:center;gap:9px;padding:10px 12px}
+.av{width:30px;height:30px;border-radius:50%;background:#ddd center/cover;flex:none}
+.fd-head b{font-size:13px;font-weight:500}
+.fd-head .loc{font-size:11px;color:#555;display:block;line-height:1.1}
+.fd-head .dots{margin-left:auto;font-weight:700;letter-spacing:1px}
+.media{position:relative;width:100%;overflow:hidden;background:#eee}
+.media > .stage-holder{position:absolute;left:0;top:0;transform-origin:0 0}
+#media [data-drag]{cursor:grab;touch-action:none}
+#media [data-drag]:hover{outline:5px dashed rgba(255,255,255,.85);outline-offset:6px}
+#media [data-drag].dragging{cursor:grabbing}
+.fd-actions{display:flex;gap:14px;padding:10px 12px 6px;align-items:center}
+.fd-actions svg{width:23px;height:23px;stroke:#111;fill:none;stroke-width:1.8}
+.fd-actions .sp{margin-left:auto}
+.fd-likes{font-size:13px;font-weight:500;padding:0 12px}
+.fd-cap{font-size:13px;padding:2px 12px 4px;white-space:pre-wrap;word-break:break-word}
+.fd-cap b{font-weight:500}
+.fd-cap .tag{color:#2a4f8f}
+.fd-cap .more{color:#777;cursor:pointer;background:none;border:0;padding:0;font:inherit}
+.fd-time{font-size:10.5px;color:#888;padding:0 12px 14px}
+.story{position:relative;aspect-ratio:9/16;background:#000}
+.story .media{position:absolute;inset:0;height:100%}
+.st-ui{position:absolute;inset:0;pointer-events:none;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.st-top{padding:10px 10px 22px;background:linear-gradient(rgb(0 0 0 / .3),transparent)}
+.bars{display:flex;gap:3px}
+.bars i{flex:1;height:2.5px;border-radius:2px;background:rgb(255 255 255 / .4)}
+.bars i.on{background:#fff}
+.st-user{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;font-weight:500;text-shadow:0 1px 2px rgb(0 0 0 / .4)}
+.st-user .av{width:28px;height:28px}
+.st-user .t{font-weight:400;opacity:.8}
+.st-user .x{margin-left:auto;font-size:20px;font-weight:300}
+.st-bot{display:flex;align-items:center;gap:12px;padding:10px 12px 14px;background:linear-gradient(transparent,rgb(0 0 0 / .3))}
+.st-bot .msg{flex:1;border:1.4px solid rgb(255 255 255 / .8);border-radius:22px;padding:8px 14px;font-size:12.5px}
+.st-bot svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:1.8}
+.safe{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(163,32,27,.32) 0 6px,rgba(163,32,27,.12) 6px 12px);pointer-events:none}
+.safe span{position:absolute;left:8px;font:500 10px var(--font);color:#fff;background:rgba(0,0,0,.5);padding:2px 6px}
+.safe.t span{bottom:4px}.safe.b span{top:4px}
+.prev-tools{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center}
+.chk{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;cursor:pointer}
+.chk input{accent-color:var(--red);width:14px;height:14px}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin:0;max-width:340px}
+
+/* alt bilgi */
+.foot{border-top:1px solid var(--line);height:48px;align-items:center;font-size:12.5px;color:var(--muted)}
+.foot p{grid-column:1/7;margin:0}
+.foot span{grid-column:7/13;justify-self:end}
+
+/* dışa aktarma */
+.modal{position:fixed;inset:0;background:rgba(29,28,26,.5);display:flex;align-items:center;justify-content:center;z-index:50;
+  padding:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+.modal .box{background:var(--paper);padding:20px;max-width:480px;width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;border-top:3px solid var(--red)}
+.modal img{width:100%}
+.modal p{margin:0;color:var(--muted);font-size:13px}
+#offstage{position:fixed;left:-20000px;top:0}
+
+@media (max-width:1000px){
+  .controls{grid-column:1/8}
+  .preview-col{grid-column:8/13}
+  .sec{grid-template-columns:minmax(0,1fr)}
+  .sec-h{margin-bottom:26px;flex-direction:row;justify-content:space-between}
+}
+@media (max-width:760px){
+  .bar nav{display:none}
+  .bar .who{grid-column:1/8}
+  .bar .tabs{grid-column:8/13}
+  .hero h1,.hero .sub,.hero .meta{grid-column:1/13}
+  .hero .meta{justify-self:start;text-align:left}
+  .controls,.preview-col{grid-column:1/13}
+  .preview-col{position:static;order:-1;margin-bottom:40px}
+  .work{display:flex;flex-direction:column}
+}
+#media [data-drag].selected{outline:6px solid #a3201b;outline-offset:6px}
+#media [data-slot]{cursor:move}
+#media [data-slot].slot-sel{outline:8px solid #a3201b;outline-offset:-8px}
+.media{touch-action:none;-webkit-user-select:none;user-select:none}
+.edit-bar{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--ink);padding-top:12px}
+.eb-row{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.eb-row .t{margin-right:auto;font-weight:500}
+.eb-row .t.m{font-weight:400;color:var(--muted)}
+.chip{font:inherit;font-size:12.5px;border:1px solid var(--line);background:none;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.chip.del{border-color:var(--red);color:var(--red)}
+.link:disabled{color:var(--line);border-bottom-color:var(--line);cursor:default}
+.sz{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--muted)}
+.sz span{flex:none;width:84px}
+.sz b{flex:none;width:44px;text-align:right;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+.slots-ui{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px var(--gap)}
+.slot-b{border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;font-size:12.5px;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.slot-b .sth{aspect-ratio:1;background:var(--line) center/cover no-repeat;position:relative;transition:box-shadow .2s}
+.slot-b:hover .sth{box-shadow:0 0 0 2px var(--red)}
+.slot-b .sth i{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:10.5px;background:var(--paper);padding:2px 6px}
+.modal video{width:100%;max-height:60vh;background:#000}
+.bar .who .st{color:var(--muted);font-weight:400;margin-left:12px;font-size:12px}
+.sizer{width:100%;max-width:360px;display:grid;gap:6px}
+.sizer label{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--muted)}
+.sizer label span{flex:none;width:84px}
+.sizer label b{flex:none;width:42px;text-align:right;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+.mob{display:none}
+@media (max-width:760px){
+  input[type=text],textarea{font-size:16px}
+  input[type=range]{height:30px}
+  .hero{padding-top:28px;padding-bottom:20px}
+  .hero h1{font-size:clamp(2.6rem,13vw,4rem)}
+  .hero .meta,.foot,.bar .who .st{display:none}
+  .mob{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--ink);
+    padding:0 max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px))}
+  .mob button{flex:1;font:inherit;font-size:14px;background:none;border:0;padding:16px 0;color:var(--muted);cursor:pointer}
+  .mob button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:5px;text-decoration-thickness:1.5px}
+  body[data-view="edit"] .preview-col{display:none}
+  body[data-view="preview"] .controls,body[data-view="preview"] .hero{display:none}
+  body[data-view="preview"] .preview-col{padding-top:20px}
+  .work{padding-bottom:120px}
+  .preview-col{margin-bottom:0}
+  .tpls{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+  .sizer label span{width:76px}
+}
+/* ---------- Haftalık plan ---------- */
+.bar nav.apps button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--muted);transition:color .2s}
+.bar nav.apps button:hover,.bar nav.apps button[aria-pressed="true"]{color:var(--ink)}
+.bar nav.apps button span{color:var(--red);margin-right:6px}
+body[data-app="plan"] .hero,body[data-app="plan"] .work{display:none!important}
+body[data-app="plan"] .bar .tabs{visibility:hidden}
+body:not([data-app="plan"]) #plan-view{display:none}
+#plan-view{position:relative;z-index:1;padding-bottom:clamp(72px,10vw,140px);align-items:start}
+.pl-head{grid-column:1/13;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 28px;padding-top:clamp(32px,5vw,72px);padding-bottom:22px}
+.pl-head h1{font-weight:300;font-size:clamp(2.6rem,7vw,6.2rem);line-height:.88;letter-spacing:-.055em;margin:0 0 0 -.04em}
+.pl-head h1 i{font-style:normal;color:var(--red)}
+.pl-ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;font-size:13px}
+.arr{font:inherit;font-size:17px;line-height:1;background:none;border:1px solid var(--line);width:36px;height:36px;cursor:pointer;color:var(--ink)}
+.arr:hover{border-color:var(--ink)}
+.wk-label{font-variant-numeric:tabular-nums;color:var(--muted)}
+.pill{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pl-bal{grid-column:1/13;display:flex;flex-wrap:wrap;gap:8px 20px;border-top:1px solid var(--ink);padding:14px 0 18px;font-size:12.5px;align-items:center}
+.pl-bal span{display:inline-flex;gap:6px;align-items:center}
+.pl-bal i{width:9px;height:9px;border-radius:50%;background:var(--pc)}
+.pl-bal b{font-weight:500}
+.pl-bal em{font-style:normal;color:var(--muted)}
+.pl-bal .zero{color:var(--muted)}
+.pl-bal .sep{width:1px;height:14px;background:var(--line)}
+.pl-empty{grid-column:1/13;margin:0 0 14px;color:var(--muted);font-size:13px}
+.pl-note{grid-column:1/13;margin:0 0 12px;color:var(--red);font-size:13px;min-height:0}
+.week-wrap{grid-column:1/13;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;min-width:0}
+.day{background:rgba(29,28,26,.035);border-radius:14px;padding:10px 8px 8px;display:flex;flex-direction:column;gap:8px;min-height:320px;scroll-snap-align:start;min-width:0}
+.day.today{background:rgba(163,32,27,.07)}
+.day-h{display:flex;gap:6px;align-items:baseline;padding:0 4px 2px;font-size:14px}
+.day-h b{font-weight:500}
+.day-h span{color:var(--muted)}
+.day.today .day-h span{color:var(--red)}
+.it{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.it:focus-visible{outline:1.5px solid var(--red);outline-offset:3px;border-radius:12px}
+.th{position:relative;display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--line);box-shadow:0 1px 0 rgba(0,0,0,.05);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.it:hover .th{transform:translateY(-2px)}
+.it.open .th{box-shadow:0 0 0 2px var(--red)}
+.it.done .th{opacity:.72}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.th .thi{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.th.ph{background:color-mix(in srgb,var(--pc) 16%,var(--paper))}
+.th .phn{position:absolute;left:10px;right:10px;top:38%;font-size:12px;color:var(--pc);text-align:center;line-height:1.2}
+.th em{position:absolute;font-style:normal;font-size:11.5px;line-height:1;padding:5px 8px;border-radius:999px;font-weight:500}
+.th .tm{left:7px;top:7px;background:rgba(29,28,26,.72);color:#fff}
+.th .ok{right:7px;top:7px;background:#fff;color:var(--ink)}
+.th .fb{left:7px;bottom:7px;color:#1d1c1a}
+.f-reels{background:#f3d36b}.f-story{background:#f2b8c6}.f-carousel{background:#d9cdf3}.f-gonderi{background:#cfe3c8}
+.ti{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.3;padding:0 2px;overflow-wrap:anywhere}
+.ti i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pc);margin-top:4px}
+.add{all:unset;cursor:pointer;margin-top:auto;text-align:center;font-size:20px;line-height:1;color:var(--muted);padding:10px 0;border:1px dashed var(--line);border-radius:12px}
+.add:hover{color:var(--red);border-color:var(--red)}
+.add:focus-visible{outline:1.5px solid var(--red)}
+.pl-secs{grid-column:1/13;margin-top:clamp(48px,6vw,80px)}
+.pillars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px var(--gap)}
+.pil{border-top:2px solid var(--pc);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.pil-h{display:flex;justify-content:space-between;gap:10px}
+.pil-h b{font-weight:500;font-size:15px}
+.pil-h span{color:var(--pc)}
+.pil p{margin:0;color:var(--muted)}
+.pil ul{margin:0;padding:0;list-style:none}
+.pil li{padding:5px 0;border-top:1px solid var(--line)}
+.pil .tags{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pil .link{align-self:flex-start}
+.rhythm{list-style:none;margin:0;padding:0}
+.rhythm li{display:grid;grid-template-columns:90px 52px 90px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
+.rhythm li:last-child{border-bottom:1px solid var(--line)}
+.rhythm .rd{font-weight:500}.rhythm .rt,.rhythm .rf{color:var(--muted);font-variant-numeric:tabular-nums}
+.rhythm .rp{display:flex;gap:8px;align-items:baseline}
+.rhythm .rp i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.prose{max-width:62ch;font-size:14.5px;line-height:1.65;margin:0}
+.prose b{font-weight:500}
+.advice{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.advice li{display:grid;grid-template-columns:2.4ch 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.advice li:last-child{border-bottom:1px solid var(--line)}
+.advice span{color:var(--red);font-size:12.5px;padding-top:2px}
+.advice b{font-weight:500}
+.advice p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.chk-list{display:flex;flex-direction:column}
+.chk-list label{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px;align-items:flex-start}
+.chk-list label:last-child{border-bottom:1px solid var(--line)}
+.chk-list input{accent-color:var(--red);width:16px;height:16px;margin-top:3px;flex:none}
+.chk-list input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px var(--gap)}
+.res b{display:block;font-weight:300;font-size:38px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.res b small{font-size:16px;color:var(--muted);letter-spacing:0}
+.res span{font-size:12.5px;color:var(--muted)}
+
+/* düzenleme penceresi */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--paper);border-left:1px solid var(--ink);z-index:45;overflow:auto;
+  padding:max(18px, env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) 22px;
+  display:flex;flex-direction:column;gap:16px;box-shadow:-24px 0 48px rgba(0,0,0,.08)}
+.sh-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.sh-top span{color:var(--red)}
+.sheet .sh-title{font:inherit;font-weight:300;font-size:30px;letter-spacing:-.03em;line-height:1.1;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 0 8px;width:100%;color:var(--ink)}
+.sheet .sh-title:focus{outline:none;border-bottom-color:var(--red)}
+.sh-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sheet select,.sheet input[type=date],.sheet input[type=time],.sheet input[type=number]{font:inherit;font-size:15px;font-weight:300;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;width:100%;min-width:0}
+.sheet select:focus,.sheet input:focus{outline:none;border-bottom-color:var(--red)}
+.sh-ideas{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sh-ideas .chip{padding:5px 10px;font-size:12px}
+.sh-thumb{width:140px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.sh-thumb img{display:block;width:100%}
+.sh-acts{display:flex;gap:10px;flex-wrap:wrap}
+.sh-acts .btn{flex:1 1 auto}
+.sh-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+#sheet-scrim{position:fixed;inset:0;z-index:44;background:rgba(29,28,26,.18)}
+.pa-box{gap:16px;max-width:460px}
+.pa-top{display:flex;gap:16px;align-items:flex-end}
+.pa-top strong{display:block;font-weight:300;font-size:30px;letter-spacing:-.03em;line-height:1.05}
+.pa-prev{width:92px;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pa-prev img{display:block;width:100%}
+.pa-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pa-wk{grid-column:1/-1;margin-top:4px}
+.pa-day{font:inherit;font-size:11.5px;border:1px solid var(--line);background:none;padding:7px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);border-radius:10px;min-width:0}
+.pa-day b{font-weight:500;font-size:15px}
+.pa-day small{color:var(--muted);font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pa-day:hover{border-color:var(--ink)}
+.pa-day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pa-day[aria-pressed="true"] small{color:var(--paper)}
+.pa-day.past{opacity:.4}
+.modal select,.modal input[type=time]{font:inherit;font-size:15px;font-weight:300;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;width:100%;min-width:0}
+.modal select:focus,.modal input:focus{outline:none;border-bottom-color:var(--red)}
+@media (max-width:760px){.modal select,.modal input{font-size:16px}}
+@media (max-width:760px){
+  .week{grid-template-columns:repeat(7,minmax(132px,1fr))}
+  .day{min-height:260px}
+  .rhythm li{grid-template-columns:76px 46px minmax(0,1fr);}
+  .rhythm .rf{display:none}
+  .sheet select,.sheet input{font-size:16px}
+  .sheet{border-left:0;width:100%}
+  .pl-head{padding-top:24px}
+}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bg-grid grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<header class="bar grid">
+  <div class="who">Paylaşım Masası<span class="st" id="sync"></span></div>
+  <nav aria-label="Bölümler" class="apps"><button type="button" data-app="masa" aria-pressed="true"><span>01</span>Masa</button><button type="button" data-app="plan" aria-pressed="false"><span>02</span>Haftalık plan</button></nav>
+  <div class="tabs" role="group" aria-label="Paylaşım türü">
+    <button id="m-post" data-mode="post" aria-pressed="true">Gönderi</button>
+    <button id="m-story" data-mode="story" aria-pressed="false">Story</button>
+  </div>
+</header>
+
+<section class="hero grid">
+  <h1>Paylaşım Masası<i>.</i></h1>
+  <p class="sub">Gönderini ve story'ni paylaşmadan önce akışta nasıl duracağını gör.</p>
+  <p class="meta">16 şablon · Gönderi 1080×1350 · Story 1080×1920</p>
+</section>
+
+<div class="work grid">
+  <main class="controls">
+    <section class="sec" id="s-sablon">
+      <div class="sec-h"><b><span>01</span>Şablon</b></div>
+      <div class="sec-body">
+        <div class="tpls" id="tpls"></div>
+        <div id="ratio-sec" style="display:flex;flex-direction:column;gap:6px">
+          <span class="sub-label">Oran</span>
+          <div class="tabs" role="group" aria-label="Oran" style="margin-left:-6px">
+            <button id="r-45" data-ratio="4:5" aria-pressed="true">4:5</button>
+            <button id="r-11" data-ratio="1:1" aria-pressed="false">1:1</button>
+            <button id="r-34" data-ratio="3:4" aria-pressed="false">3:4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="s-foto">
+      <div class="sec-h"><b><span>02</span>Fotoğraf</b><span class="sub-label" id="img-name">Örnek görsel</span></div>
+      <div class="sec-body">
+        <div id="ana-ui" style="display:flex;flex-direction:column;gap:18px">
+          <div class="file">
+            <button class="btn" id="img-btn" type="button">Fotoğraf seç</button>
+          </div>
+          <div class="row">
+            <label class="f">Yakınlaştır <input type="range" id="zoom" min="100" max="400" value="100"></label>
+            <label class="f">Yatay odak <input type="range" id="px" min="0" max="100" value="50"></label>
+            <label class="f">Dikey odak <input type="range" id="py" min="0" max="100" value="50"></label>
+          </div>
+        </div>
+        <div class="slots-ui" id="slots-ui" hidden></div>
+        <p class="sub-label" id="slots-note" hidden style="margin:0"></p>
+        <input type="file" id="slot-file" hidden>
+      </div>
+    </section>
+
+    <section class="sec" id="s-yazi">
+      <div class="sec-h"><b><span>03</span>Yazılar</b><button class="link" id="reset-pos" type="button">Konumları sıfırla</button></div>
+      <div class="sec-body">
+        <div id="fields" style="display:flex;flex-direction:column;gap:18px"></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span class="sub-label">Renkler</span>
+          <div class="row" id="colors" style="gap:24px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="s-hesap">
+      <div class="sec-h"><b><span>04</span>Hesap</b></div>
+      <div class="sec-body">
+        <div class="row">
+          <label class="f">Kullanıcı adı <input type="text" id="user"></label>
+          <label class="f">Konum <input type="text" id="loc"></label>
+        </div>
+        <div class="file">
+          <input type="file" id="av" accept="image/*" hidden>
+          <button class="link" id="av-btn" type="button">Profil fotoğrafı seç</button>
+        </div>
+        <label class="f" id="cap-wrap">Gönderi açıklaması <textarea id="caption" rows="5"></textarea></label>
+        <div class="counter" id="counter"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="preview-col">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <div class="prev-tools">
+      <label class="chk" id="safe-wrap" hidden><input type="checkbox" id="safe" checked> Güvenli alan</label>
+      <button class="btn solid" id="export" type="button">PNG olarak al</button>
+      <button class="btn" id="export-vid" type="button" hidden>Video olarak al</button>
+      <button class="btn" id="to-plan" type="button">Plana ekle</button><button class="link" id="to-plan-x" type="button" hidden>Bağlantıyı kaldır</button>
+    </div>
+    <div class="edit-bar" id="edit-bar">
+      <div class="eb-row"><span class="t" id="eb-title">Bir yazıya, öğeye ya da fotoğrafa dokun</span><button class="link" id="undo" type="button" disabled>↶ Geri al</button></div>
+      <div id="eb-obj" hidden style="display:flex;flex-direction:column;gap:10px">
+        <label class="sz" for="osize"><span>Boyut</span><input type="range" id="osize" min="20" max="400" value="100"><b id="osize-v">100%</b></label>
+        <div class="eb-row"><button class="chip" id="o-minus" type="button">− Küçült</button><button class="chip" id="o-plus" type="button">+ Büyüt</button><button class="chip del" id="o-del" type="button">Sil</button></div>
+      </div>
+      <div id="eb-slot" hidden style="display:flex;flex-direction:column;gap:10px">
+        <label class="sz" for="szoom"><span>Yakınlaştır</span><input type="range" id="szoom" min="100" max="400" value="100"><b id="szoom-v">100%</b></label>
+        <div class="eb-row"><button class="chip" id="s-change" type="button">Fotoğraf seç</button><button class="chip" id="s-reset" type="button">Ortala</button></div>
+      </div>
+      <label class="sz" for="gsize"><span>Tüm öğeler</span><input type="range" id="gsize" min="40" max="160" value="100"><b id="gsize-v">100%</b></label>
+      <div class="eb-row" id="hidden-row" hidden><span class="t m">Silinenler</span><span id="hidden-list" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
+      <p class="hint" style="text-align:left;max-width:none">Dokun: seç · Sürükle: taşı · İki parmak ya da fare tekerleği: büyüt, küçült · Fotoğrafı sürükle: kadrajı kaydır</p>
+    </div>
+    <p class="hint" id="hint"></p>
+  </aside>
+</div>
+
+<section class="grid" id="plan-view">
+  <div class="pl-head">
+    <div>
+      <p class="sub-label" style="margin:0 0 10px">Haftalık plan</p>
+      <h1 id="wk-title">Hafta</h1>
+    </div>
+    <div class="pl-ctl">
+      <button class="arr" id="wk-prev" type="button" aria-label="Önceki hafta">‹</button>
+      <span class="wk-label" id="wk-label"></span>
+      <button class="arr" id="wk-next" type="button" aria-label="Sonraki hafta">›</button>
+      <button class="link" id="wk-today" type="button">Bu hafta</button>
+      <span class="pill" id="wk-count">0 / 0 hazır</span>
+      <button class="btn solid" id="wk-fill" type="button">Haftayı öneriyle doldur</button>
+    </div>
+  </div>
+  <div class="pl-bal" id="pl-bal"></div>
+  <p class="pl-empty" id="pl-empty">Bu hafta boş. “Haftayı öneriyle doldur” mimari ve yaşam dengesine göre 9 paylaşım yerleştirir; ya da bir günün altındaki + ile kendin ekle.</p>
+  <p class="pl-note" id="pl-note"></p>
+  <div class="week-wrap"><div class="week" id="week"></div></div>
+
+  <div class="pl-secs">
+    <section class="sec">
+      <div class="sec-h"><b><span>01</span>Profilin için</b></div>
+      <div class="sec-body">
+        <p class="prose">@archesmaa'nın açık görünen kısmına baktım: <b>891 takipçi, 1.115 takip</b>, biyografide <b>“Architect”</b> ve aylara göre ayrılmış öne çıkanlar. Yani zaten düzenli paylaşıyorsun; eksik olan, yeni gelen birine <b>bu hesabı neden takip etmesi gerektiğini</b> ilk bakışta söyleyen bir çerçeve.</p>
+        <ul class="advice">
+          <li><span>01</span><div><b>Biyografiye bir vaat yaz</b><p>“Architect” yerine ne paylaştığını söyle. Örnek: “Mimar · İstanbul — yapılar, malzeme ve mimarın gündelik hayatı”.</p></div></li>
+          <li><span>02</span><div><b>Öne çıkanlara konu ekle</b><p>Aylık arşiv güzel, ama yeni gelen konuya bakar. Başa üç tane ekle: “Projeler”, “Süreç”, “Şehir”. Aylar arkada kalabilir.</p></div></li>
+          <li><span>03</span><div><b>Izgarada iki tema dönüşümlü dursun</b><p>Bir mimari içerik, bir yaşam içeriği. Profil ızgarası 3:4 kırptığı için kapak yazılarını ortada tut.</p></div></li>
+          <li><span>04</span><div><b>Keşfete Reels, sadakate carousel</b><p>Yeni kişilere en çok Reels ulaşır; kaydedilen ve geri dönülen içerik carousel olur. Haftada en az birer tane koy.</p></div></li>
+          <li><span>05</span><div><b>Her hafta aynı formatlar, aynı günlerde</b><p>“Pazartesi yapı okuması” gibi tekrar eden seriler, insanlara geri gelmek için bir sebep verir.</p></div></li>
+        </ul>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><b><span>02</span>İçerik temaları</b><span class="sub-label">Yüzdeler haftalık dağılım için başlangıç önerisi</span></div>
+      <div class="sec-body"><div class="pillars" id="pillars"></div></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><b><span>03</span>Haftalık ritim</b><span class="sub-label">Saatler başlangıç tahmini; İstatistikler'deki “takipçilerinin en aktif olduğu saatler”e göre kaydır</span></div>
+      <div class="sec-body"><ul class="rhythm" id="rhythm"></ul></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><b><span>04</span>Bu hafta yapılacaklar</b><span class="pill" id="chk-count">0 / 6</span></div>
+      <div class="sec-body"><div class="chk-list" id="checks"></div></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><b><span>05</span>Haftanın sonuçları</b></div>
+      <div class="sec-body"><div class="res" id="res"></div><p class="prose" id="res-best" style="color:var(--muted);font-size:13.5px"></p></div>
+    </section>
+  </div>
+</section>
+
+<div id="sheet-scrim" hidden></div>
+<aside class="sheet" id="sheet" hidden aria-label="Paylaşım ayrıntıları">
+  <div class="sh-top"><span>Paylaşım</span><button class="link" id="sh-close" type="button">Kapat</button></div>
+  <input class="sh-title" id="sh-title" type="text" placeholder="Fikir ya da başlık">
+  <div class="sh-ideas" id="sh-ideas"></div>
+  <div class="sh-row">
+    <label class="f">Gün <input type="date" id="sh-date"></label>
+    <label class="f">Saat <input type="time" id="sh-time"></label>
+  </div>
+  <label class="f">Biçim <select id="sh-format"></select></label>
+  <div class="sh-row">
+    <label class="f">Tema <select id="sh-pillar"></select></label>
+    <label class="f">Durum <select id="sh-status"></select></label>
+  </div>
+  <label class="f">Şablon <select id="sh-tpl"></select></label>
+  <div class="sh-thumb" id="sh-thumb" hidden></div>
+  <button class="link" id="sh-unthumb" type="button" hidden style="align-self:flex-start">Tasarım görselini kaldır</button>
+  <label class="f">Açıklama taslağı <textarea id="sh-caption" rows="5"></textarea></label>
+  <label class="f">Etiketler <textarea id="sh-tags" rows="2"></textarea></label>
+  <div class="eb-row"><button class="link" id="sh-addtags" type="button">Temanın etiketlerini koy</button><button class="link" id="sh-copy" type="button">Açıklama + etiketleri kopyala</button><span id="sh-copy-note" class="sub-label"></span></div>
+  <div id="sh-results" hidden style="display:flex;flex-direction:column;gap:10px">
+    <span class="sub-label">Paylaşımdan 2–3 gün sonra İstatistikler'den gir</span>
+    <div class="sh-row" style="grid-template-columns:1fr 1fr 1fr">
+      <label class="f">Erişim <input type="number" id="sh-reach" min="0" inputmode="numeric"></label>
+      <label class="f">Kaydetme <input type="number" id="sh-saves" min="0" inputmode="numeric"></label>
+      <label class="f">Yeni takipçi <input type="number" id="sh-follows" min="0" inputmode="numeric"></label>
+    </div>
+  </div>
+  <div class="sh-acts"><button class="btn solid" id="sh-open" type="button">Masada aç ve tasarla</button></div>
+  <div class="sh-foot"><span class="sub-label">Değişiklikler kendiliğinden kaydedilir</span><button class="link" id="sh-del" type="button">Sil</button></div>
+</aside>
+
+<nav class="mob" aria-label="Görünüm">
+  <button id="v-edit" data-v="edit" aria-pressed="true">Düzenle</button>
+  <button id="v-prev" data-v="preview" aria-pressed="false">Önizle</button>
+  <button id="v-plan" data-v="plan" aria-pressed="false">Plan</button>
+</nav>
+
+<footer class="foot grid"><p>Paylaşım Masası</p><span>Instagram önizleme aracı</span></footer>
+
+<div class="modal" id="pa" hidden>
+  <div class="box pa-box" role="dialog" aria-label="Plana ekle">
+    <div class="pa-top"><div class="pa-prev" id="pa-prev" hidden></div><div><span class="sub-label">Hazırladığın paylaşımı</span><strong>Plana ekle</strong></div></div>
+    <label class="f">Başlık <input type="text" id="pa-title"></label>
+    <div class="pa-days" id="pa-days"></div>
+    <div class="sh-row">
+      <label class="f">Saat <input type="time" id="pa-time"></label>
+      <label class="f">Tema <select id="pa-pillar"></select></label>
+    </div>
+    <label class="f">Biçim <select id="pa-format"></select></label>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn solid" id="pa-ok" type="button" style="flex:1">Plana ekle</button><button class="btn" id="pa-cancel" type="button">Vazgeç</button></div>
+  </div>
+</div>
+<div id="offstage" aria-hidden="true"></div>
+<div class="modal" id="modal" hidden>
+  <div class="box" role="dialog" aria-label="Dışa aktarılan görsel">
+    <strong id="m-title" style="font-weight:500">Görsel hazır</strong>
+    <img id="m-img" alt="Dışa aktarılan paylaşım görseli">
+    <video id="m-vid" controls playsinline loop muted hidden></video>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn solid" id="m-save" type="button" style="flex:1">Telefona / bilgisayara kaydet</button><button class="btn" id="m-close" type="button">Kapat</button></div>
+    <p id="m-note">Kaydet'e dokun, çıkan pencerede onayla. Telefonda paylaşım menüsü açılırsa “Resmi Kaydet”i seç.</p>
+  </div>
+</div>
+
+<script>
+/* ============================ Yardımcılar ============================ */
+const SERIF = "'Playfair Display',Georgia,serif";
+const SANS = "'Inter',system-ui,sans-serif", HAND = "'Caveat',cursive", MONO = "'DM Mono',monospace";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const br = s => esc(s).replace(/\n/g, "<br>");
+const rich = (s, emStyle) => esc(s).replace(/\*(.+?)\*/g, `<span style="${emStyle}">$1</span>`).replace(/\n/g, "<br>");
+const lines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+const ic = (d, color, size = 44, fill = false, sw = 2.2) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill ? color : "none"}" stroke="${fill ? "none" : color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const P = {
+  chev: "M15 5l-7 7 7 7", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", share: "M12 3v12M7 8l5-5 5 5M5 12v8h14v-8",
+  check: "M5 12.5l4.5 4.5L19 7.5", pin: "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z",
+  mark: "M6 3h12v18l-6-5-6 5z", more: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM7.5 12h.01M12 12h.01M16.5 12h.01",
+  arrow: "M3 2l7 18 2.5-7.5L20 10z"
+};
+
+/* =====================================================================
+   ŞABLONLAR
+   Her şablon: id, name, fields (formda görünen yazı alanları ve varsayılanları),
+   colors (renk alanları), photo (arka planda tam fotoğraf olsun mu),
+   render(d, W, H, s) → HTML. W×H gerçek piksel; s = {t, b} story güvenli boşluğu.
+   d.D(anahtar, konumCSS, içerik) sürüklenebilir bir öğe oluşturur.
+   ===================================================================== */
+const TEMPLATES = [
+  {
+    id: "liste", name: "Yapılacaklar",
+    fields: {
+      eyebrow: { label: "Üst not", def: "şehirde koşturmaca!" },
+      title: { label: "Liste başlığı", def: "Yapılacaklar" },
+      body: { label: "Maddeler", hint: "Her satır bir madde, başına * koyduğun işaretli olur", def: "*Marka çekimi\n*Spor\nFaturaları gönder\nMaillere dön\nYemek yap\nVlog paylaş", multi: 6 }
+    },
+    colors: { bg: ["Kart", "#ffffff"], fg: ["Yazı", "#1c1c1e"], ac: ["Tik", "#e0a516"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, top = s.t + A * .2;
+      const circ = p => `<span style="width:92px;height:92px;border-radius:50%;background:#f1f1f3;display:inline-flex;align-items:center;justify-content:center">${ic(p, d.fg)}</span>`;
+      const items = lines(d.raw.body).map(it => {
+        const on = it.startsWith("*"), t = esc(it.replace(/^\*\s*/, ""));
+        const box = on ? `<span style="width:48px;height:48px;border-radius:50%;background:${d.ac};display:inline-flex;align-items:center;justify-content:center;flex:none">${ic(P.check, "#fff", 34, false, 3)}</span>`
+                       : `<span style="width:46px;height:46px;border-radius:50%;border:3px solid #c3c3c7;flex:none;box-sizing:border-box"></span>`;
+        return `<div style="display:flex;align-items:center;gap:22px;font-size:44px;line-height:1.1;padding:13px 0">${box}<span>${t}</span></div>`;
+      }).join("");
+      return d.D("not", `left:180px;top:${top - 92}px`, `<div style="font:400 44px ${MONO};color:#fff;text-decoration:underline;text-underline-offset:8px;text-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap">${d.eyebrow}</div>`) +
+        d.D("kart", `left:150px;top:${top}px`, `<div style="width:580px;background:${d.bg};border-radius:64px;padding:36px 40px 48px;color:${d.fg};font-family:${SANS};box-shadow:0 20px 50px rgba(0,0,0,.15)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:34px">${circ(P.chev)}<div style="display:flex;gap:18px">${circ(P.undo)}${circ(P.share)}</div></div>
+          <div style="font-size:66px;font-weight:700;letter-spacing:-.02em;margin-bottom:18px">${d.title}</div>${items}</div>`);
+    }
+  },
+  {
+    id: "kelimeler", name: "Büyük kelimeler",
+    fields: {
+      title: { label: "Kelimeler", hint: "Her kelime ayrı yerleşir", def: "bir\ngünüm\nnasıl\ngeçiyor", multi: 3 },
+      eyebrow: { label: "Konum etiketi", def: "İstanbul" },
+      footer: { label: "İkinci etiket", def: "içerik üreticisi" }
+    },
+    colors: { fg: ["Kelimeler", "#fbfcc4"], bg: ["Etiket", "#ffffff"], ac: ["Etiket yazısı", "#1c1c1e"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, words = d.raw.title.split(/\s+/).filter(Boolean);
+      const longest = Math.max(1, ...words.map(w => [...w].length));
+      const size = Math.min(240, Math.floor(900 / (longest * .58)));
+      const n = words.length, aligns = ["left", "right", "center"];
+      let out = "";
+      [1, 2].forEach(i => {
+        out += `<div style="position:absolute;top:0;bottom:0;left:${W * i / 3}px;width:3px;background:rgba(255,255,255,.55)"></div>`;
+        out += `<div style="position:absolute;left:0;right:0;top:${H * i / 3}px;height:3px;background:rgba(255,255,255,.55)"></div>`;
+      });
+      words.forEach((w, i) => {
+        const f = n === 1 ? .45 : .12 + .66 * i / (n - 1), top = s.t + A * f - size * .5, al = aligns[i % 3];
+        const pos = al === "left" ? "left:120px" : al === "right" ? "right:90px" : "left:0;right:0;text-align:center";
+        out += d.D("k" + i, `${pos};top:${top}px`, `<span style="display:inline-block;font:800 ${size}px/1 ${SANS};letter-spacing:-.045em;color:${d.fg};white-space:nowrap">${esc(w)}</span>`);
+      });
+      const pill = (p, t) => `<div style="display:inline-flex;align-items:center;gap:12px;background:${d.bg};color:${d.ac};font:500 44px ${SANS};padding:18px 40px 20px 28px;border-radius:60px;white-space:nowrap">${ic(p, d.ac, 46, true)}${t}</div>`;
+      if (d.eyebrow) out += d.D("konum", `left:90px;top:${s.t + A * .34}px`, pill(P.pin, d.eyebrow));
+      if (d.footer) out += d.D("etiket", `right:110px;top:${s.t + A * .55}px`, pill(P.mark, d.footer));
+      out += d.D("zoom", `left:${W / 2 - 254}px;top:${H - s.b - 190}px`, `<div style="display:flex;gap:24px;padding:16px 26px;border-radius:70px;background:rgba(255,255,255,.3)">${[".5", "1x", "2", "5"].map(z => `<span style="width:96px;height:96px;border-radius:50%;background:${z === "1x" ? "rgba(30,30,30,.75)" : "rgba(110,110,110,.55)"};color:#fff;display:inline-flex;align-items:center;justify-content:center;font:600 34px ${SANS}">${z}</span>`).join("")}</div>`);
+      return out;
+    }
+  },
+  {
+    id: "kapak", name: "Kapak yazısı",
+    fields: {
+      title: { label: "Başlık", hint: "*yıldız* içindeki kelime el yazısı olur", def: "beş içerik\n*fikri*", multi: 2 },
+      body: { label: "Alt yazı", def: "NE PAYLAŞACAĞINI BİLMEDİĞİN GÜNLER İÇİN" }
+    },
+    colors: { fg: ["Yazı", "#ffffff"], ac: ["El yazısı", "#ffffff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b;
+      return `<div style="position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 30%,rgba(0,0,0,.28) 60%,rgba(0,0,0,.1))"></div>` +
+        d.D("baslik", `left:50px;right:50px;top:${s.t + A * .42}px;text-align:center`,
+          `<div style="font:800 132px/0.95 ${SANS};letter-spacing:-.035em;color:${d.fg}">${rich(d.raw.title, `font:700 200px/0.7 ${HAND};letter-spacing:0;color:${d.ac};display:inline-block;transform:rotate(-4deg)`)}</div>
+           <div style="margin-top:38px;font:600 30px ${SANS};letter-spacing:.14em;color:${d.fg}">${d.body}</div>`) +
+        d.D("hesap", `left:0;right:0;top:${H - s.b - 90}px;text-align:center`, `<span style="font:500 26px ${SANS};color:${d.fg};opacity:.75">@${d.user}</span>`);
+    }
+  },
+  {
+    id: "polaroid", name: "Polaroid", photo: false,
+    fields: {
+      title: { label: "Başlık", def: "Benimle\ntanış", multi: 2 },
+      eyebrow: { label: "El yazısı not", def: "merhaba, ben elif" },
+      body: { label: "Alt yazı", def: "Sosyal medyayı birlikte kolaylaştıralım.\nKöşeme hoş geldin!", multi: 2 }
+    },
+    colors: { bg: ["Zemin", "#a9c0d6"], fg: ["Başlık", "#7a2131"], ac: ["Alt yazılar", "#ffffff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, ph = Math.round(Math.min(520, A * .33));
+      return `<div style="position:absolute;inset:0;background:${d.bg}"></div>` +
+        d.D("baslik", `left:90px;top:${s.t + A * .06}px`, `<div style="font:800 150px/0.9 ${SANS};letter-spacing:-.045em;color:${d.fg}">${d.title}</div>`) +
+        d.D("foto", `left:${W / 2 - 310}px;top:${s.t + A * .35}px`, `<div style="transform:rotate(-5deg);background:#fff;padding:28px 28px 90px;box-shadow:0 18px 40px rgba(0,0,0,.22)"><div style="position:relative;width:564px;height:${ph}px;overflow:hidden">${d.img}</div></div>`) +
+        d.D("not", `left:0;right:0;top:${s.t + A * .35 + ph + 150}px;text-align:center`, `<div style="font:500 84px/1 ${HAND};color:${d.ac}">${d.eyebrow}</div><div style="margin-top:14px;font:400 32px/1.35 ${SANS};color:${d.ac}">${d.body}</div>`);
+    }
+  },
+  {
+    id: "takvim", name: "Takvim sayfası", photo: false,
+    fields: {
+      eyebrow: { label: "Hesap adı", def: "@KENDI.HESABIN" },
+      body: { label: "Kısa yazı", def: "Tam zamanlı iş sahibi,\nyarı zamanlı\niçerik üreticisi", multi: 3 },
+      title: { label: "Büyük başlık", def: "ağustosta\nneler\nyaptım", multi: 3 },
+      footer: { label: "Gün numaraları", hint: "Virgülle 4 tane", def: "17, 18, 24, 25" }
+    },
+    colors: { bg: ["Zemin", "#f6ec9e"], fg: ["Yazı", "#6b3a1f"], ac: ["Çizgiler", "#3a3a32"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, u = Math.min(1, A / 1350), cell = Math.round(600 * u), cx = W / 2, cy = s.t + A * .5;
+      const c0 = 1500 - cell / 2, off = ((c0 % cell) + cell) % cell, line = hexA(d.ac, .7);
+      const nums = d.raw.footer.split(",").map(x => x.trim());
+      const np = [[c0 - 150 * u, c0 + 26 * u], [c0 + cell - 150 * u, c0 + 18 * u], [c0 - 150 * u, c0 + cell + 30 * u], [c0 + cell - 150 * u, c0 + cell + 30 * u]];
+      const stripes = `repeating-linear-gradient(to right, rgba(255,255,255,.22) 0 ${cell / 8}px, rgba(255,255,255,0) ${cell / 8}px ${cell / 4}px)`;
+      return `<div style="position:absolute;inset:0;background:${d.bg}"></div>
+        <div style="position:absolute;left:${cx - 1500}px;top:${cy - 1500}px;width:3000px;height:3000px;transform:rotate(-4deg);
+          background-image:linear-gradient(to right, ${line} 2px, rgba(0,0,0,0) 2px),linear-gradient(to bottom, ${line} 2px, rgba(0,0,0,0) 2px),${stripes};
+          background-size:${cell}px ${cell}px,${cell}px ${cell}px,auto;background-position:${off}px ${off}px,${off}px ${off}px,0 0">
+          <div style="position:absolute;left:${c0}px;top:${c0 + cell * .15}px;width:${cell}px;height:${cell * .85}px;overflow:hidden">${d.img}</div>
+          ${nums.slice(0, 4).map((n, i) => `<div style="position:absolute;left:${np[i][0]}px;top:${np[i][1]}px;font:400 ${64 * u}px ${SANS};color:${d.fg}">(${esc(n)})</div>`).join("")}
+        </div>` +
+        d.D("hesap", `left:0;right:0;top:${s.t + 44 * u}px;text-align:center`, `<span style="font:700 ${34 * u}px ${SANS};color:${d.fg};letter-spacing:.02em">${d.eyebrow}</span>`) +
+        d.D("yazi", `left:${150 * u + 30}px;top:${cy - cell / 2 - 250 * u}px`, `<div style="transform:rotate(-4deg);transform-origin:0 0;font:500 ${50 * u}px/1.02 ${SANS};letter-spacing:-.035em;color:${d.fg}">${d.body}</div>`) +
+        d.D("baslik", `right:110px;top:${cy + cell / 2 + 60 * u}px;text-align:right`, `<div style="transform:rotate(-4deg);transform-origin:100% 0;font:500 ${110 * u}px/0.85 ${SANS};letter-spacing:-.05em;color:${d.fg}">${d.title}</div>`);
+    }
+  },
+  {
+    id: "mesaj", name: "Mesaj balonu",
+    fields: {
+      eyebrow: { label: "Küçük etiket", def: "03. mesaj" },
+      title: { label: "Mesaj", def: "kahve molası" },
+      footer: { label: "Tepki", hint: "Emoji, boş bırakılabilir", def: "❤️" }
+    },
+    colors: { bg: ["Balon", "#ececec"], fg: ["Yazı", "#111111"], ac: ["Etiket", "#f1e27a"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b;
+      return d.D("balon", `left:150px;top:${s.t + A * .36}px`, `<div style="font:400 50px ${SANS};color:${d.ac};margin:0 0 16px 22px;text-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap">${d.eyebrow}</div>
+        <div style="position:relative;display:inline-block;background:${d.bg};color:${d.fg};font:400 64px/1 ${SANS};padding:28px 62px 32px;border-radius:60px;white-space:nowrap">${d.title}
+          <span style="position:absolute;right:-6px;bottom:-2px;width:46px;height:46px;background:${d.bg};border-bottom-left-radius:40px;border-top-right-radius:6px"></span>
+          ${d.footer ? `<span style="position:absolute;right:26px;top:-44px;font-size:40px;line-height:1;background:#fff;border-radius:30px;padding:8px 12px">${d.footer}</span>` : ""}
+        </div>`);
+    }
+  },
+  {
+    id: "album", name: "Albüm penceresi",
+    fields: {
+      eyebrow: { label: "Küçük etiket", def: "04. albüm adı" },
+      title: { label: "Pencere başlığı", def: "Albümü Yeniden Adlandır" },
+      body: { label: "Kutudaki yazı", def: "sabah yürüyüşü" },
+      footer: { label: "Butonlar", hint: "| ile ayır", def: "Vazgeç|Kaydet" }
+    },
+    colors: { bg: ["Pencere", "#f2f2f2"], fg: ["Yazı", "#111111"], ac: ["Etiket", "#f1e27a"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, left = (W - 720) / 2, top = s.t + A * .42, [b0 = "", b1 = ""] = d.raw.footer.split("|").map(esc);
+      return d.D("etiket", `left:${left + 34}px;top:${top - 82}px`, `<div style="font:400 52px ${SANS};color:${d.ac};text-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap">${d.eyebrow}</div>`) +
+        d.D("pencere", `left:${left}px;top:${top}px`, `<div style="width:720px;background:${hexA(d.bg, .95)};border-radius:36px;overflow:hidden;font-family:${SANS};color:${d.fg};box-shadow:0 10px 40px rgba(0,0,0,.18)">
+          <div style="text-align:center;font-size:42px;font-weight:600;padding:40px 30px 28px">${d.title}</div>
+          <div style="margin:0 34px 36px;background:#fff;border-radius:16px;padding:16px 22px;font-size:42px;display:flex;align-items:center;justify-content:space-between"><span>${d.body}</span><span style="width:40px;height:40px;border-radius:50%;background:#b4b4b8;color:#fff;font-size:30px;line-height:38px;text-align:center">×</span></div>
+          <div style="display:flex;border-top:2px solid #c6c6c8"><div style="flex:1;text-align:center;padding:26px;font-size:44px;color:#0a84ff">${b0}</div><div style="width:2px;background:#c6c6c8"></div><div style="flex:1;text-align:center;padding:26px;font-size:44px;color:#0a84ff;font-weight:600">${b1}</div></div>
+        </div>`);
+    }
+  },
+  {
+    id: "etiket", name: "Kağıt etiket",
+    fields: {
+      eyebrow: { label: "Küçük etiket", def: "05. kağıt etiket" },
+      title: { label: "Etiket yazısı", hint: "El yazısıyla görünür", def: "alışveriş\ngünü", multi: 2 }
+    },
+    colors: { bg: ["Kağıt", "#c9a47c"], fg: ["Yazı", "#2b2018"], ac: ["Etiket", "#f1e27a"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, top = s.t + A * .3;
+      return d.D("ust", `left:180px;top:${top - 90}px`, `<div style="font:400 52px ${SANS};color:${d.ac};text-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap">${d.eyebrow}</div>`) +
+        d.D("etiket", `left:200px;top:${top}px`, `<div style="position:relative;width:640px;height:300px;transform:rotate(-3deg)">
+          <svg style="position:absolute;left:-150px;top:70px" width="230" height="160" viewBox="0 0 230 160"><path d="M220 80 C160 50, 90 40, 10 20 M220 80 C150 100, 80 120, 30 150" stroke="#e7d5b4" stroke-width="5" fill="none"/></svg>
+          <div style="position:absolute;left:0;top:44px;width:212px;height:212px;background:${d.bg};transform:rotate(45deg)"></div>
+          <div style="position:absolute;left:106px;top:0;width:534px;height:300px;background:${d.bg};border-radius:0 10px 10px 0"></div>
+          <div style="position:absolute;left:52px;top:132px;width:36px;height:36px;border-radius:50%;background:#f3eee6;border:4px solid ${hexA("#000000", .15)}"></div>
+          <div style="position:absolute;left:170px;top:58px;width:440px;text-align:center;font:500 96px/0.9 ${HAND};color:${d.fg};transform:rotate(-5deg)">${d.title}</div>
+        </div>`);
+    }
+  },
+  {
+    id: "secim", name: "Metin seçimi",
+    fields: {
+      title: { label: "Seçili yazı", hint: "*yıldız* içi kalın olur", def: "İçeriğini *öne çıkaracak* tasarımlar", multi: 2 },
+      body: { label: "Menü", hint: "| ile ayır", def: "Kes|Kopyala|Yapıştır|Bağlantı Ekle" },
+      footer: { label: "Yapışkan not", def: "bu tarafa" },
+      eyebrow: { label: "Sağ üst sayaç", def: "1/6" }
+    },
+    colors: { ac: ["Seçim", "#2f6bff"], bg: ["Not kağıdı", "#cfe0f5"], fg: ["Yazı", "#333333"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, top = s.t + A * .36, menu = d.raw.body.split("|").map(esc);
+      return d.D("secim", `left:150px;top:${top}px`, `<div style="position:relative;width:780px">
+          <div style="position:absolute;left:80px;top:-150px;display:flex;align-items:center;background:#fff;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.16);font:400 38px ${SANS};color:#111;white-space:nowrap">${menu.map((m, i) => `<span style="padding:20px 26px;${i ? "border-left:2px solid #e3e3e6;" : ""}">${m}</span>`).join("")}<span style="padding:20px 22px;border-left:2px solid #e3e3e6">›</span></div>
+          <div style="position:absolute;left:300px;top:-78px">${ic(P.arrow, "#111", 64, false, 1.6).replace('fill="none"', 'fill="#fff"')}</div>
+          <div style="background:${hexA(d.ac, .3)};border-left:5px solid ${d.ac};border-right:5px solid ${d.ac};padding:22px 28px;font:400 80px/1.05 ${SANS};letter-spacing:-.03em;color:${d.fg}">${rich(d.raw.title, "font-weight:700")}</div>
+          <span style="position:absolute;left:-30px;top:-46px;width:62px;height:62px;border-radius:50%;background:${d.ac}"></span>
+          <span style="position:absolute;right:-30px;bottom:-46px;width:62px;height:62px;border-radius:50%;background:${d.ac}"></span>
+        </div>`) +
+        d.D("dusunce", `left:130px;top:${top + 330}px`, `<div style="display:flex;gap:12px;align-items:center;background:#fff;border-radius:50px;padding:24px 34px">${"<i style='width:18px;height:18px;border-radius:50%;background:#9a9aa0;display:inline-block'></i>".repeat(3)}</div>`) +
+        (d.footer ? d.D("not", `right:110px;top:${H - s.b - A * .34}px`, `<div style="position:relative;width:380px;height:380px;background:${d.bg};transform:rotate(-4deg);box-shadow:0 10px 26px rgba(0,0,0,.18)">
+          <div style="position:absolute;left:0;right:0;top:110px;text-align:center;font:500 92px/1 ${HAND};color:#222">${d.footer}</div>
+          <svg style="position:absolute;left:110px;top:220px" width="180" height="90" viewBox="0 0 180 90"><path d="M10 20 C40 80 110 85 160 40 M160 40 L135 42 M160 40 L152 64" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+          <div style="position:absolute;bottom:20px;left:0;right:0;text-align:center;font:400 20px ${SANS};color:#555">@${d.user}</div></div>`) : "") +
+        (d.eyebrow ? d.D("sayac", `right:40px;top:${s.t + 40}px`, `<div style="background:rgba(50,50,50,.7);color:#fff;font:500 40px ${SANS};padding:12px 30px;border-radius:40px">${d.eyebrow}</div>`) : "");
+    }
+  },
+  {
+    id: "notlar", name: "Not ve mesajlar",
+    fields: {
+      title: { label: "Not yazısı", hint: "Vurgulu görünür", def: "...tükenmeden düzenli paylaşmak istiyorum.", multi: 2 },
+      body: { label: "Mesaj balonları", hint: "İlk satır üstte, ikinci satır altta", def: "VEE... 👀\nSen de böyleysen... 🙃", multi: 2 },
+      footer: { label: "Not başlığı", def: "Notlar" },
+      eyebrow: { label: "Hesap adı", def: "@kendi.hesabin" }
+    },
+    colors: { bg: ["Not kartı", "#fbfaf6"], ac: ["Vurgu", "#d9aa00"], fg: ["Balon", "#1f7aff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, top = s.t + A * .36, [m1 = "", m2 = ""] = lines(d.raw.body).map(esc);
+      const handle = bottom => `<span style="display:inline-block;position:relative;width:5px;height:66px;background:${d.ac};vertical-align:middle;margin:0 6px"><i style="position:absolute;left:-12px;${bottom ? "bottom" : "top"}:-24px;width:29px;height:29px;border-radius:50%;background:${d.ac}"></i></span>`;
+      const bubble = (t, right) => `<div style="position:relative;display:inline-block;background:${d.fg};color:#fff;font:400 58px/1.1 ${SANS};padding:26px 54px 30px;border-radius:60px;white-space:nowrap">${t}<span style="position:absolute;${right ? "right:-6px;border-bottom-left-radius:40px" : "left:-6px;border-bottom-right-radius:40px"};bottom:-2px;width:46px;height:46px;background:${d.fg}"></span></div>`;
+      return (d.eyebrow ? d.D("hesap", `left:70px;top:${s.t + 60}px`, `<span style="font:400 30px ${SANS};color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3)">${d.eyebrow}</span>`) : "") +
+        (m1 ? d.D("balon1", `left:70px;top:${top - 230}px`, bubble(m1, false)) : "") +
+        d.D("not", `left:70px;top:${top}px`, `<div style="position:relative;width:940px;background:${d.bg};border-radius:24px;border:2px solid rgba(0,0,0,.25);padding:40px 46px 110px;font-family:${SANS};color:#1c1c1e">
+          <div style="display:flex;align-items:center;justify-content:space-between;color:${d.ac};font-size:48px;margin-bottom:56px"><span>‹ ${d.footer}</span><span style="display:flex;gap:40px">${ic(P.share, d.ac, 56, false, 1.8)}${ic(P.more, d.ac, 56, false, 1.8)}</span></div>
+          <div style="font-size:54px;line-height:1.5;letter-spacing:-.01em">${handle(false)}<span style="background:${hexA(d.ac, .38)}">${d.title}</span>${handle(true)}</div>
+          <div style="position:absolute;left:370px;top:-42px;width:210px;height:84px;background:rgba(214,192,146,.85);transform:rotate(-3deg)"></div>
+          <div style="position:absolute;left:390px;bottom:-42px;width:210px;height:84px;background:rgba(214,192,146,.85);transform:rotate(2deg)"></div>
+        </div>`) +
+        (m2 ? d.D("balon2", `right:70px;top:${top + 540}px`, bubble(m2, true)) : "");
+    }
+  },
+  {
+    id: "uyari", name: "Uyarı penceresi",
+    fields: {
+      title: { label: "Başlık", def: "Cesur Fikir" },
+      body: { label: "Metin", def: "Takipçi sayısı 2026'nın\nen zayıf ölçütü.", multi: 2 },
+      footer: { label: "Butonlar", hint: "| ile ayır", def: "Katılıyorum|Katılmıyorum" }
+    },
+    colors: { bg: ["Pencere", "#ffffff"], fg: ["Yazı", "#111111"], ac: ["Sol buton", "#3aa6e8"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, [b0 = "", b1 = ""] = d.raw.footer.split("|").map(esc);
+      return d.D("pencere", `left:${(W - 640) / 2}px;top:${s.t + A * .14}px`, `<div style="width:640px;background:${d.bg};border-radius:64px;overflow:hidden;font-family:${SANS};color:${d.fg};text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.1)">
+        <div style="padding:56px 50px 50px"><div style="font-size:50px;font-weight:700;margin-bottom:16px">${d.title}</div><div style="font-size:42px;line-height:1.35">${d.body}</div></div>
+        <div style="display:flex;border-top:2.5px solid #6b6b6b"><div style="flex:1;padding:30px 10px;font-size:42px;color:${d.ac}">${b0}</div><div style="width:2.5px;background:#6b6b6b"></div><div style="flex:1;padding:30px 10px;font-size:42px;color:#e0262b">${b1}</div></div></div>`);
+    }
+  },
+  {
+    id: "baloncuk", name: "Etiket baloncukları",
+    fields: {
+      body: { label: "Etiketler", hint: "Her satır bir baloncuk, önizlemede sürükleyerek yerleştir", def: "sosyal hayat\nhediye telaşı\nkahve molası\nyıl sonu işleri\natıştırmalık\nson dakika işleri\ndekor görevi", multi: 7 }
+    },
+    colors: { bg: ["Baloncuk", "#6f6f6f"], fg: ["Yazı", "#ffffff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b;
+      const slots = [[.23, .16, "r"], [.58, .27, "l"], [.08, .33, "r"], [.70, .37, "l"], [.42, .42, "r"], [.07, .48, "r"], [.08, .55, "r"], [.66, .52, "l"], [.55, .18, "l"], [.10, .62, "r"]];
+      return lines(d.raw.body).slice(0, 10).map((t, i) => {
+        const [x, y, side] = slots[i];
+        return d.D("b" + i, `left:${W * x}px;top:${s.t + A * y}px`, `<div style="position:relative;background:${d.bg};color:${d.fg};font:400 40px ${SANS};padding:14px 32px 17px;border-radius:40px;white-space:nowrap">${esc(t)}<span style="position:absolute;${side === "r" ? "right:16px" : "left:16px"};bottom:-9px;width:26px;height:26px;background:${d.bg};transform:rotate(45deg)"></span></div>`);
+      }).join("");
+    }
+  },
+  {
+    id: "saatler", name: "Günün saatleri", photo: false, noAna: true, video: true,
+    fields: {
+      title: { label: "Saat etiketleri", hint: "Her satır bir kare, en çok 6", def: "09.00\n12.00\n18.00\n20.00", multi: 4 }
+    },
+    colors: { fg: ["Yazı", "#ffffff"] },
+    slots: td => (lines(td.title).length ? lines(td.title) : ["1. kare"]).slice(0, 6).map((l, i) => ({ k: "s" + i, name: l })),
+    render: (d, W, H, s) => {
+      let ls = lines(d.raw.title).slice(0, 6); if (!ls.length) ls = [""];
+      const h = H / ls.length;
+      return ls.map((l, i) => `<div style="position:absolute;left:0;right:0;top:${(i * h).toFixed(1)}px;height:${(h + .5).toFixed(1)}px;overflow:hidden">${d.slot("s" + i)}</div>`).join("") +
+        ls.map((l, i) => l ? d.D("e" + i, `left:0;right:0;top:${(i * h + h / 2 - 30).toFixed(1)}px;text-align:center`, `<span style="display:inline-block;font:500 52px/1.1 ${SANS};color:${d.fg};text-shadow:0 1px 8px rgba(0,0,0,.35);white-space:nowrap">${esc(l)}</span>`) : "").join("");
+    }
+  },
+  {
+    id: "muzik", name: "Müzik kartı",
+    fields: {
+      title: { label: "Şarkı adı", def: "Yaz Akşamı" },
+      eyebrow: { label: "Sanatçı", def: "Sanatçı Adı" },
+      body: { label: "Şarkı sözü", def: "Pencereden bakıp\nseni düşünürken\nzaman duruyor", multi: 3 },
+      footer: { label: "Renk kartları", hint: "| ile ayır", def: "Kar Beyazı 11-0602|Gece Siyahı 19-0303" }
+    },
+    colors: { bg: ["Çalar", "#6b4c40"], ac: ["Söz kartı", "#e2471f"], fg: ["Söz yazısı", "#1c1a18"], c4: ["1. renk kartı", "#f3f1ec"], c5: ["2. renk kartı", "#151515"] },
+    slots: () => [{ k: "kapak", name: "Albüm kapağı" }],
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, u = Math.min(1, A / 1350);
+      const tri = (dir, sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><path d="${dir > 0 ? "M6 4l14 8-14 8z" : "M18 4L4 12l14 8z"}" fill="#fff"/></svg>`;
+      const dbl = dir => `<span style="display:inline-flex">${tri(dir, 40)}${tri(dir, 40)}</span>`;
+      const [l1 = "", l2 = ""] = d.raw.footer.split("|").map(esc);
+      const card = (x, y, c, label) => `<div style="position:absolute;left:${x}px;top:${y}px;width:220px;background:#fff;padding:10px 10px 16px;box-shadow:0 8px 20px rgba(0,0,0,.2);font:600 19px/1.2 ${SANS};color:#111"><div style="height:170px;background:${c};border:1px solid rgba(0,0,0,.08)"></div><div style="margin-top:10px">${label}</div></div>`;
+      return d.D("calar", `left:50px;top:${s.t + A * .12}px`, `<div style="width:500px;transform:scale(${u});transform-origin:0 0;border-radius:44px;background:${hexA(d.bg, .84)};padding:26px 26px 30px;color:#fff;font-family:${SANS};box-shadow:0 20px 50px rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.22)">
+          <div style="position:relative;width:448px;height:360px;border-radius:26px;overflow:hidden">${d.slot("kapak")}</div>
+          <div style="margin-top:28px;font-size:40px;font-weight:600">${d.title}</div>
+          <div style="font-size:34px;opacity:.65">${d.eyebrow}</div>
+          <div style="margin-top:24px;height:10px;border-radius:6px;background:rgba(255,255,255,.3)"><div style="width:72%;height:100%;border-radius:6px;background:rgba(255,255,255,.85)"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:22px;opacity:.6;margin-top:10px"><span>2:10</span><span>−0:54</span></div>
+          <div style="display:flex;justify-content:space-around;align-items:center;margin:22px 0">${dbl(-1)}${tri(1, 64)}${dbl(1)}</div>
+          <div style="height:8px;border-radius:6px;background:rgba(255,255,255,.3)"><div style="width:58%;height:100%;border-radius:6px;background:rgba(255,255,255,.85)"></div></div>
+          <div style="text-align:center;margin-top:26px"><span style="display:inline-block;padding:10px 26px;border-radius:30px;background:rgba(255,255,255,.18);font-size:24px">Yayınla</span></div>
+        </div>`) +
+        d.D("soz", `left:${600}px;top:${s.t + A * .2}px`, `<div style="width:440px;transform:scale(${u});transform-origin:0 0;border-radius:30px;background:${d.ac};padding:30px 32px 40px;color:${d.fg};font-family:${SANS};box-shadow:0 16px 40px rgba(0,0,0,.25)">
+          <div style="display:flex;gap:16px;align-items:center;margin-bottom:26px"><div style="position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;flex:none">${d.slot("kapak")}</div><div><div style="font-size:26px;font-weight:600">${d.title}</div><div style="font-size:22px;opacity:.7">${d.eyebrow}</div></div></div>
+          <div style="font-size:46px;font-weight:700;line-height:1.1;letter-spacing:-.02em">${d.body}</div></div>`) +
+        (l1 || l2 ? d.D("renk", `left:${W - 380}px;top:${s.t + A * .66}px`, `<div style="position:relative;width:340px;height:${380 * u}px;transform:scale(${u});transform-origin:0 0">${l1 ? card(120, 0, d.raw.c4 || "#f3f1ec", l1) : ""}${l2 ? card(0, 100, d.raw.c5 || "#151515", l2) : ""}</div>`) : "");
+    }
+  },
+  {
+    id: "gunler", name: "İki kare", photo: false, noAna: true, video: true,
+    fields: {
+      title: { label: "Üst kelime", def: "HAFTA" },
+      body: { label: "Alt kelime", def: "SONU" }
+    },
+    colors: { fg: ["Üst kelime", "#cfcfcf"], ac: ["Alt kelime", "#ffffff"] },
+    slots: () => [{ k: "s0", name: "Üst kare" }, { k: "s1", name: "Alt kare" }],
+    render: (d, W, H, s) => {
+      const h = H / 2, size = Math.round(Math.min(160, H / 9));
+      const word = (t, c) => `<span style="font:900 ${size}px/1 ${SERIF};color:${c};letter-spacing:.01em;white-space:nowrap">${esc(t)}</span>`;
+      return `<div style="position:absolute;left:0;right:0;top:0;height:${h + .5}px;overflow:hidden">${d.slot("s0")}</div>
+        <div style="position:absolute;left:0;right:0;top:${h}px;height:${h}px;overflow:hidden">${d.slot("s1")}</div>` +
+        (d.raw.title ? d.D("k0", `left:90px;top:${h - size - 50}px`, word(d.raw.title, d.fg)) : "") +
+        (d.raw.body ? d.D("k1", `right:80px;top:${h + 60}px`, word(d.raw.body, d.ac)) : "");
+    }
+  },
+  {
+    id: "kamera", name: "Fotoğraf makinesi", photo: false, noAna: true,
+    fields: {
+      eyebrow: { label: "Makine yazısı", def: "KAMERA" }
+    },
+    colors: { bg: ["Gövde", "#d6d6d6"], ac: ["Süs", "#f2c53d"] },
+    slots: () => [{ k: "ust", name: "Üst arka plan" }, { k: "alt", name: "Alt fotoğraf" }],
+    render: (d, W, H, s) => {
+      const h = Math.round(H / 2), u = Math.min(1, (h - s.t) / 520), cw = 760 * u, ch = 400 * u;
+      const top = Math.max(s.t + 20, s.t + (h - s.t) / 2 - ch / 2), left = (W - cw) / 2;
+      const circ = (x, y, r, bg, extra = "") => `<div style="position:absolute;left:${x}px;top:${y}px;width:${r}px;height:${r}px;border-radius:50%;background:${bg};${extra}"></div>`;
+      return `<div style="position:absolute;left:0;right:0;top:0;height:${h}px;overflow:hidden">${d.slot("ust")}</div>
+        <div style="position:absolute;left:0;right:0;top:${h}px;bottom:0;overflow:hidden">${d.slot("alt")}</div>` +
+        d.D("kamera", `left:${left}px;top:${top}px`, `<div style="position:relative;width:760px;height:400px;transform:scale(${u});transform-origin:0 0;border-radius:46px;background:linear-gradient(160deg,#f6f6f6,${d.bg} 45%,#a8a8a8);box-shadow:0 18px 40px rgba(0,0,0,.35)">
+          <div style="position:absolute;left:44px;top:66px;width:430px;height:286px;border-radius:18px;background:#2a2a2a;padding:14px"><div style="position:relative;width:100%;height:100%;overflow:hidden;border-radius:6px">${d.slot("alt")}</div></div>
+          <div style="position:absolute;left:44px;top:360px;width:430px;text-align:center;font:600 18px ${SANS};letter-spacing:.24em;color:#555">${d.eyebrow}</div>
+          ${circ(220, 14, 44, "radial-gradient(circle at 40% 40%,#666,#111)", "box-shadow:0 0 0 5px #cfcfcf")}
+          <div style="position:absolute;left:560px;top:-10px;width:90px;height:22px;border-radius:8px;background:#c4c4c4"></div>
+          ${circ(560, 70, 34, "#bdbdbd", "box-shadow:inset 0 0 0 3px #a5a5a5")}${circ(640, 70, 34, "#bdbdbd", "box-shadow:inset 0 0 0 3px #a5a5a5")}
+          ${circ(530, 140, 170, "radial-gradient(circle,#f0f0f0 0 28%,#b9b9b9 29% 33%,#e4e4e4 34%)", "box-shadow:inset 0 0 0 3px #b0b0b0")}
+          ${circ(560, 330, 40, "#c2c2c2", "box-shadow:inset 0 0 0 3px #a5a5a5")}
+        </div>`) +
+        d.D("yildiz", `left:${left + 610 * u}px;top:${top + 40 * u}px`, `<span style="font:400 ${90 * u}px/1 ${SANS};color:${d.ac};text-shadow:0 2px 6px rgba(0,0,0,.25)">✦</span>`) +
+        d.D("kiraz", `left:${left + 660 * u}px;top:${top + 300 * u}px`, `<div style="position:relative;width:${110 * u}px;height:${110 * u}px">
+          <svg style="position:absolute;left:0;top:0" width="${110 * u}" height="${70 * u}" viewBox="0 0 110 70"><path d="M30 64 C40 30 60 12 80 6 M80 64 C78 36 80 20 80 6" stroke="#5a7d2a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          ${circ(8 * u, 54 * u, 46 * u, "radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)")}${circ(56 * u, 56 * u, 46 * u, "radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)")}</div>`);
+    }
+  }
+
+];
+
+/* ============================ Durum ============================ */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const state = {
+  mode: "post", ratio: "4:5", tpl: "liste",
+  img: null, av: null, zoom: 100, px: 50, py: 50,
+  user: "kendi.hesabin", loc: "İstanbul",
+  caption: "Bu haftanın küçük listesi 🤍\n\nYarısını bitirdim, yarısı hâlâ bekliyor. Sizin bu hafta listenizde ne var? Yorumlara yazın, belki birbirimize ilham oluruz.\n\n#gününbiri #yapılacaklar #içerikplanı",
+  showSafe: true, capOpen: false, sel: null, t: {}
+};
+const SIZES = { "1:1": [1080, 1080], "4:5": [1080, 1350], "3:4": [1080, 1440], story: [1080, 1920] };
+const tplById = id => TEMPLATES.find(t => t.id === id) || TEMPLATES[0];
+function T(id = state.tpl){
+  if (!state.t[id]){
+    const tp = tplById(id), o = { off: { post: {}, story: {} }, media: {} };
+    ["eyebrow", "title", "body", "footer"].forEach(k => o[k] = tp.fields[k] ? tp.fields[k].def : "");
+    Object.entries(tp.colors).forEach(([k, v]) => o[k] = v[1]);
+    state.t[id] = o;
+  }
+  const t = state.t[id];
+  if (!t.media) t.media = {};
+  if (!t.off) t.off = { post: {}, story: {} };
+  ["post", "story"].forEach(m => { if (!t.off[m]) t.off[m] = {}; });
+  Object.entries(tplById(id).colors).forEach(([k, v]) => { if (t[k] == null) t[k] = v[1]; });
+  return t;
+}
+
+const LABELS = { kart: "Liste kartı", not: "Not", konum: "Konum etiketi", etiket: "Etiket", zoom: "Zoom düğmeleri", baslik: "Başlık", hesap: "Hesap adı",
+  foto: "Polaroid", yazi: "Kısa yazı", balon: "Mesaj balonu", pencere: "Pencere", ust: "Üst etiket", secim: "Seçili yazı", dusunce: "Düşünce balonu",
+  sayac: "Sayaç", balon1: "Üst balon", balon2: "Alt balon", calar: "Müzik çalar", soz: "Şarkı sözü kartı", renk: "Renk kartları",
+  kamera: "Fotoğraf makinesi", yildiz: "Yıldız", kiraz: "Kiraz" };
+function labelOf(k){
+  if (LABELS[k]) return LABELS[k];
+  const m = /^([kbe])(\d+)$/.exec(k);
+  if (m) return ({ k: "Kelime ", b: "Baloncuk ", e: "Saat etiketi " })[m[1]] + (+m[2] + 1);
+  return k;
+}
+function slotName(k){
+  if (k === "ana") return "Ana fotoğraf";
+  const tp = tplById(state.tpl), s = tp.slots ? tp.slots(T()).find(x => x.k === k) : null;
+  return s ? s.name : k;
+}
+
+function sampleImage(){
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 1600;
+  const g = c.getContext("2d");
+  let gr = g.createLinearGradient(0, 0, 0, 1600);
+  gr.addColorStop(0, "#d9cfbf"); gr.addColorStop(.6, "#c4b8a3"); gr.addColorStop(1, "#8f8571");
+  g.fillStyle = gr; g.fillRect(0, 0, 1200, 1600);
+  g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(120, 140, 420, 760);
+  g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(150, 170, 360, 700);
+  g.fillStyle = "#6b7148"; g.beginPath(); g.ellipse(900, 760, 170, 320, -.2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#56603a"; g.beginPath(); g.ellipse(980, 700, 120, 260, .4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#b07a55"; g.fillRect(850, 1000, 140, 220);
+  g.fillStyle = "#7b6a55"; g.fillRect(0, 1220, 1200, 380);
+  g.fillStyle = "#5c4f3f"; g.fillRect(300, 1080, 600, 40); g.fillRect(330, 1120, 24, 200); g.fillRect(846, 1120, 24, 200);
+  g.fillStyle = "#f3efe6"; g.fillRect(440, 1030, 70, 50); g.fillStyle = "#e9e1d0"; g.fillRect(560, 990, 120, 90);
+  g.fillStyle = "rgba(255,255,255,.7)"; g.font = "600 26px sans-serif"; g.fillText("ÖRNEK GÖRSEL", 40, 60);
+  return c.toDataURL("image/jpeg", .88);
+}
+const SAMPLE = sampleImage();
+
+/* Fotoğraf / video kareleri. "ana" kare soldaki Fotoğraf ayarlarını kullanır, diğerleri şablona aittir. */
+function mediaOf(tplId, key){
+  if (key === "ana") return { src: state.img, type: "image", z: state.zoom, px: state.px, py: state.py };
+  const m = T(tplId).media[key] || {};
+  return { src: m.src || null, type: m.type || "image", poster: m.poster || null, z: m.z || 100, px: m.px ?? 50, py: m.py ?? 50 };
+}
+function setMediaProps(key, p){
+  if (key === "ana"){ if (p.z != null) state.zoom = Math.round(p.z); if (p.px != null) state.px = p.px; if (p.py != null) state.py = p.py; syncInputs(); return; }
+  const md = T().media; md[key] = { ...(md[key] || {}), ...p };
+}
+function slotHTML(tplId, key, how){
+  const m = mediaOf(tplId, key);
+  let inner = "";
+  if (how === "holes") inner = "";
+  else if (m.type === "video" && m.src && how === "live")
+    inner = `<video data-vk="${key}" src="${m.src}" muted loop autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${m.px}% ${m.py}%;transform:scale(${m.z / 100});transform-origin:${m.px}% ${m.py}%"></video>`;
+  else {
+    const src = (m.type === "video" ? m.poster : m.src) || SAMPLE;
+    inner = `<div style="position:absolute;inset:0;background:url('${src}') ${m.px}% ${m.py}% / cover no-repeat;transform:scale(${m.z / 100});transform-origin:${m.px}% ${m.py}%"></div>`;
+  }
+  return `<div data-slot="${key}" style="position:absolute;inset:0;overflow:hidden">${inner}</div>`;
+}
+const dims = () => state.mode === "story" ? SIZES.story : SIZES[state.ratio];
+const safeFor = mode => mode === "story" ? { t: 250, b: 340 } : { t: 0, b: 0 };
+
+/* how: "live" önizleme · "still" küçük resim ve PNG · "holes" video kaydı için karelerin boş bırakıldığı katman */
+function buildStage(tplId, mode, W, H, how = "live"){
+  const tp = tplById(tplId), td = T(tplId), off = td.off[mode];
+  const gs = td.gs || 1;
+  const D = (key, pos, inner) => { const o = off[key] || { x: 0, y: 0 };
+    if (o.h) return "";
+    const sc = +(gs * (o.s || 1)).toFixed(3);
+    return `<div data-drag="${key}" data-sc="${sc}" style="position:absolute;${pos};transform:translate(${o.x || 0}px,${o.y || 0}px) scale(${sc});transform-origin:50% 50%">${inner}</div>`; };
+  const slot = key => slotHTML(tplId, key, how);
+  const d = { img: slot("ana"), slot, D, raw: td, eyebrow: esc(td.eyebrow), title: br(td.title), body: br(td.body), footer: esc(td.footer),
+    bg: td.bg || "#ffffff", fg: td.fg || "#111111", ac: td.ac || "#111111", user: esc(state.user) };
+  const el = document.createElement("div");
+  el.style.cssText = `position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${how === "holes" ? "transparent" : "#ddd"};font-family:${SANS}`;
+  el.innerHTML = (tp.photo === false ? "" : d.img) + tp.render(d, W, H, safeFor(mode));
+  return el;
+}
+
+/* ============================ Önizleme ============================ */
+const ICON = {
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  comment: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.2-6.4A8 8 0 0 1 20 12zm0 0l1 7-5-2"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 2.5 2.5 7zM21 3l-11 10"/></svg>',
+  save: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg>'
+};
+function captionHTML(){
+  const raw = state.caption, LIMIT = 125;
+  const fmt = t => esc(t).replace(/(^|\s)([#@][\p{L}\p{N}_.]+)/gu, '$1<span class="tag">$2</span>');
+  if (state.capOpen || (raw.length <= LIMIT && raw.split("\n").length <= 2)) return `<b>${esc(state.user)}</b> ${fmt(raw)}`;
+  let cut = raw.slice(0, LIMIT); const ls = cut.split("\n"); if (ls.length > 2) cut = ls.slice(0, 2).join("\n");
+  return `<b>${esc(state.user)}</b> ${fmt(cut.trimEnd())}… <button class="more" id="more" type="button">devamı</button>`;
+}
+const avStyle = () => state.av ? `background-image:url('${state.av}')` : `background:linear-gradient(135deg,#c9524c,#a3201b)`;
+const hasVideo = () => { const tp = tplById(state.tpl); return !!(tp.video && tp.slots && tp.slots(T()).some(s => mediaOf(state.tpl, s.k).type === "video" && mediaOf(state.tpl, s.k).src)); };
+
+let K = 1;
+function render(){
+  const [W, H] = dims(), scr = $("screen");
+  const oldV = new Map();
+  scr.querySelectorAll("video[data-vk]").forEach(v => oldV.set(v.dataset.vk + "|" + v.getAttribute("src"), v));
+  const holder = document.createElement("div"); holder.className = "stage-holder";
+  holder.appendChild(buildStage(state.tpl, state.mode, W, H, "live"));
+  if (state.mode === "post"){
+    scr.innerHTML = `<div class="fd-head"><div class="av" style="${avStyle()}"></div><div><b>${esc(state.user)}</b>${state.loc ? `<span class="loc">${esc(state.loc)}</span>` : ""}</div><span class="dots">···</span></div>
+      <div class="media" id="media"></div>
+      <div class="fd-actions">${ICON.heart}${ICON.comment}${ICON.send}<span class="sp">${ICON.save}</span></div>
+      <div class="fd-likes">1.248 beğenme</div><div class="fd-cap">${captionHTML()}</div><div class="fd-time">2 saat önce</div>`;
+  } else {
+    scr.innerHTML = `<div class="story"><div class="media" id="media"></div><div class="st-ui">
+      <div class="st-top"><div class="bars"><i class="on"></i><i></i><i></i></div><div class="st-user"><div class="av" style="${avStyle()}"></div>${esc(state.user)} <span class="t">2 sa</span><span class="x">×</span></div></div>
+      <div class="st-bot"><div class="msg">Mesaj gönder</div>${ICON.heart}${ICON.send}</div></div></div>`;
+  }
+  const media = $("media");
+  K = media.clientWidth / W;
+  if (state.mode === "post") media.style.height = (H * K) + "px";
+  holder.style.transform = `scale(${K})`;
+  media.appendChild(holder);
+  holder.querySelectorAll("video[data-vk]").forEach(v => {
+    const key = v.dataset.vk + "|" + v.getAttribute("src"), ov = oldV.get(key);
+    if (ov){ ov.style.cssText = v.style.cssText; v.replaceWith(ov); oldV.delete(key); }
+    const vv = ov || v; vv.muted = true; vv.play().catch(() => {});
+  });
+  if (state.mode === "story" && state.showSafe){
+    const s = safeFor("story");
+    media.insertAdjacentHTML("beforeend", `<div class="safe t" style="top:0;height:${s.t * K}px"><span>Profil satırı</span></div><div class="safe b" style="bottom:0;height:${s.b * K}px"><span>Mesaj kutusu</span></div>`);
+  }
+  media.addEventListener("pointerdown", gDown);
+  media.addEventListener("pointermove", gMove);
+  media.addEventListener("pointerup", gUp);
+  media.addEventListener("pointercancel", gUp);
+  media.addEventListener("wheel", gWheel, { passive: false });
+  markSel(media);
+  const more = $("more"); if (more) more.onclick = () => { state.capOpen = true; render(); };
+
+  const tags = (state.caption.match(/#[\p{L}\p{N}_]+/gu) || []).length, len = [...state.caption].length;
+  $("counter").innerHTML = `<span class="${len > 2200 ? "warn" : ""}">${len.toLocaleString("tr-TR")} / 2.200 karakter</span><span class="${tags > 30 ? "warn" : ""}">${tags} / 30 hashtag</span><span>İlk 125 karakter “devamı”dan önce görünür</span>`;
+  $("hint").textContent = (state.mode === "story"
+    ? "1080×1920 · Taralı alanlara yazı koyma, profil satırı ve mesaj kutusu üstüne biner."
+    : `${W}×${H} · Profil ızgarasında 3:4 kesilerek görünür.`);
+  $("export-vid").hidden = !hasVideo();
+  updateEditBar();
+  save();
+}
+function markSel(media){
+  media.querySelectorAll(".selected,.slot-sel").forEach(e => e.classList.remove("selected", "slot-sel"));
+  const s = state.sel; if (!s) return;
+  if (s.t === "obj"){ const el = media.querySelector(`[data-drag="${s.k}"]`); if (el) el.classList.add("selected"); else state.sel = null; }
+  else media.querySelectorAll(`[data-slot="${s.k}"]`).forEach(el => el.classList.add("slot-sel"));
+}
+
+/* ============================ Geri alma ============================ */
+const HIST = [];
+function pushHistory(){
+  HIST.push({ tpl: state.tpl, t: JSON.stringify(T()), ana: { img: state.img, zoom: state.zoom, px: state.px, py: state.py } });
+  if (HIST.length > 40) HIST.shift();
+}
+function undo(){
+  const h = HIST.pop(); if (!h) return;
+  state.tpl = h.tpl; state.t[h.tpl] = JSON.parse(h.t); Object.assign(state, h.ana); state.sel = null;
+  syncInputs(); renderFields(); renderThumbs(); render();
+}
+
+/* ============================ Dokunma: seç, taşı, iki parmakla büyüt ============================ */
+const G = { pts: new Map(), kind: null };
+const gDist = () => { const [a, b] = [...G.pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+function gApply(){
+  if (G.kind === "obj") G.el.style.transform = `translate(${G.x}px,${G.y}px) scale(${(G.gs * G.s).toFixed(3)})`;
+  else if (G.kind === "slot") G.el.forEach(sl => { const inner = sl.firstElementChild; if (!inner) return;
+    if (inner.tagName === "VIDEO") inner.style.objectPosition = `${G.px}% ${G.py}%`; else inner.style.backgroundPosition = `${G.px}% ${G.py}%`;
+    inner.style.transform = `scale(${G.z / 100})`; inner.style.transformOrigin = `${G.px}% ${G.py}%`; });
+}
+function gDown(e){
+  const media = e.currentTarget;
+  try { media.setPointerCapture(e.pointerId); } catch (_){}
+  G.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (G.pts.size === 1){
+    const dEl = e.target.closest("[data-drag]"), sEl = !dEl && e.target.closest("[data-slot]");
+    G.moved = false; G.pushed = false; G.pinch = false; G.sx = e.clientX; G.sy = e.clientY;
+    if (dEl){
+      const o = T().off[state.mode][dEl.dataset.drag] || {};
+      Object.assign(G, { kind: "obj", el: dEl, key: dEl.dataset.drag, bx: o.x || 0, by: o.y || 0, x: o.x || 0, y: o.y || 0, s: o.s || 1, gs: T().gs || 1 });
+      state.sel = { t: "obj", k: G.key };
+    } else if (sEl){
+      const key = sEl.dataset.slot, m = mediaOf(state.tpl, key);
+      Object.assign(G, { kind: "slot", el: [...media.querySelectorAll(`[data-slot="${key}"]`)], key, rect: sEl.getBoundingClientRect(), bpx: m.px, bpy: m.py, px: m.px, py: m.py, z: m.z });
+      state.sel = { t: "slot", k: key };
+    } else {
+      G.kind = null;
+      if (state.sel){ state.sel = null; markSel(media); updateEditBar(); }
+      return;
+    }
+    e.preventDefault(); markSel(media); updateEditBar();
+  } else if (G.pts.size === 2 && G.kind){
+    G.pinch = true; G.d0 = gDist(); G.ps = G.s; G.pz = G.z;
+  }
+}
+function gMove(e){
+  if (!G.pts.has(e.pointerId) || !G.kind) return;
+  G.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (G.pinch){
+    if (G.pts.size < 2) return;
+    if (!G.pushed){ pushHistory(); G.pushed = true; }
+    const r = gDist() / G.d0;
+    if (G.kind === "obj") G.s = clamp(G.ps * r, .2, 4); else G.z = clamp(G.pz * r, 100, 400);
+    gApply(); return;
+  }
+  const dx = e.clientX - G.sx, dy = e.clientY - G.sy;
+  if (!G.moved && Math.abs(dx) + Math.abs(dy) > 4){ G.moved = true; if (!G.pushed){ pushHistory(); G.pushed = true; } }
+  if (!G.moved) return;
+  if (G.kind === "obj"){ G.x = G.bx + dx / K; G.y = G.by + dy / K; }
+  else { G.px = clamp(G.bpx - dx / G.rect.width * 100, 0, 100); G.py = clamp(G.bpy - dy / G.rect.height * 100, 0, 100); }
+  gApply();
+}
+function gUp(e){
+  if (!G.pts.has(e.pointerId)) return;
+  G.pts.delete(e.pointerId);
+  if (G.pts.size > 0) return;
+  if (G.kind && G.pushed){
+    if (G.kind === "obj"){ const off = T().off[state.mode]; off[G.key] = { ...(off[G.key] || {}), x: Math.round(G.x), y: Math.round(G.y), s: +G.s.toFixed(3) }; }
+    else setMediaProps(G.key, { px: +G.px.toFixed(1), py: +G.py.toFixed(1), z: Math.round(G.z) });
+    render(); thumbsSoon();
+  }
+  G.kind = null; G.pinch = false;
+}
+let wheelT = null;
+function gWheel(e){
+  if (!state.sel) return;
+  e.preventDefault();
+  if (!wheelT) pushHistory();
+  clearTimeout(wheelT); wheelT = setTimeout(() => { wheelT = null; thumbsSoon(); }, 500);
+  const f = e.deltaY < 0 ? 1.06 : 1 / 1.06;
+  if (state.sel.t === "obj"){ const off = T().off[state.mode], o = off[state.sel.k] || { x: 0, y: 0 }; off[state.sel.k] = { ...o, s: +clamp((o.s || 1) * f, .2, 4).toFixed(3) }; }
+  else { const m = mediaOf(state.tpl, state.sel.k); setMediaProps(state.sel.k, { z: clamp(m.z * f, 100, 400) }); }
+  render();
+}
+
+/* ============================ Düzenleme çubuğu ============================ */
+function updateEditBar(){
+  const sel = state.sel, td = T(), tp = tplById(state.tpl);
+  $("eb-obj").hidden = !(sel && sel.t === "obj");
+  $("eb-slot").hidden = !(sel && sel.t === "slot");
+  $("eb-title").textContent = !sel ? "Bir yazıya, öğeye ya da fotoğrafa dokun" : sel.t === "obj" ? labelOf(sel.k) : slotName(sel.k);
+  if (sel && sel.t === "obj"){ const o = td.off[state.mode][sel.k] || {}; $("osize").value = Math.round((o.s || 1) * 100); $("osize-v").textContent = $("osize").value + "%"; }
+  if (sel && sel.t === "slot"){ const m = mediaOf(state.tpl, sel.k); $("szoom").value = Math.round(m.z); $("szoom-v").textContent = Math.round(m.z) + "%";
+    $("s-change").textContent = tp.video && sel.k !== "ana" ? "Fotoğraf / video seç" : "Fotoğraf seç"; }
+  $("gsize").value = Math.round((td.gs || 1) * 100); $("gsize-v").textContent = $("gsize").value + "%";
+  $("undo").disabled = !HIST.length;
+  const hidden = Object.entries(td.off[state.mode]).filter(([, o]) => o && o.h).map(([k]) => k);
+  $("hidden-row").hidden = !hidden.length;
+  $("hidden-list").innerHTML = hidden.map(k => `<button class="chip" type="button" data-restore="${esc(k)}">↺ ${esc(labelOf(k))}</button>`).join("") +
+    (hidden.length > 1 ? `<button class="chip" type="button" data-restore="*">Hepsini geri getir</button>` : "");
+}
+$("hidden-list").addEventListener("click", e => {
+  const b = e.target.closest("[data-restore]"); if (!b) return;
+  pushHistory();
+  const off = T().off[state.mode], k = b.dataset.restore;
+  (k === "*" ? Object.keys(off) : [k]).forEach(key => { if (off[key]) delete off[key].h; });
+  if (k !== "*") state.sel = { t: "obj", k };
+  render(); thumbsSoon();
+});
+$("undo").onclick = undo;
+$("o-del").onclick = () => { if (!state.sel || state.sel.t !== "obj") return; pushHistory();
+  const off = T().off[state.mode]; off[state.sel.k] = { ...(off[state.sel.k] || {}), h: true }; state.sel = null; render(); thumbsSoon(); };
+const bump = f => { if (!state.sel || state.sel.t !== "obj") return; pushHistory();
+  const off = T().off[state.mode], o = off[state.sel.k] || { x: 0, y: 0 }; off[state.sel.k] = { ...o, s: +clamp((o.s || 1) * f, .2, 4).toFixed(3) }; render(); thumbsSoon(); };
+$("o-minus").onclick = () => bump(1 / 1.12);
+$("o-plus").onclick = () => bump(1.12);
+let sliderPushed = false;
+["osize", "szoom", "gsize"].forEach(id => { const el = $(id);
+  el.addEventListener("pointerdown", () => { if (!sliderPushed){ pushHistory(); sliderPushed = true; } });
+  el.addEventListener("keydown", () => { if (!sliderPushed){ pushHistory(); sliderPushed = true; } });
+  el.addEventListener("change", () => { sliderPushed = false; thumbsSoon(); }); });
+$("osize").addEventListener("input", e => { if (!state.sel || state.sel.t !== "obj") return; const off = T().off[state.mode];
+  off[state.sel.k] = { ...(off[state.sel.k] || { x: 0, y: 0 }), s: +e.target.value / 100 }; render(); });
+$("szoom").addEventListener("input", e => { if (!state.sel || state.sel.t !== "slot") return; setMediaProps(state.sel.k, { z: +e.target.value }); render(); });
+$("gsize").addEventListener("input", e => { T().gs = +e.target.value / 100; render(); });
+$("s-change").onclick = () => { if (state.sel && state.sel.t === "slot") pickSlot(state.sel.k); };
+$("s-reset").onclick = () => { if (!state.sel || state.sel.t !== "slot") return; pushHistory(); setMediaProps(state.sel.k, { z: 100, px: 50, py: 50 }); render(); thumbsSoon(); };
+
+function renderThumbs(){
+  const box = $("tpls"); box.innerHTML = "";
+  const [W, H] = dims();
+  TEMPLATES.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tpl"; b.id = "tpl-" + t.id;
+    b.setAttribute("aria-pressed", String(state.tpl === t.id));
+    b.innerHTML = `<div class="thumb" style="aspect-ratio:${W}/${H}"></div><div class="cap"><span class="no">${String(i + 1).padStart(2, "0")}</span><span>${t.name}</span></div>`;
+    box.appendChild(b);
+    const th = b.querySelector(".thumb"), inner = document.createElement("div");
+    inner.appendChild(buildStage(t.id, state.mode, W, H, "still")); th.appendChild(inner);
+    requestAnimationFrame(() => { inner.style.transform = `scale(${th.clientWidth / W})`; });
+    b.onclick = () => { state.tpl = t.id; state.sel = null; renderFields(); renderThumbs(); render(); };
+  });
+}
+let thumbTimer; const thumbsSoon = () => { clearTimeout(thumbTimer); thumbTimer = setTimeout(renderThumbs, 250); };
+
+/* Şablona göre değişen yazı, renk ve kare alanları */
+function renderFields(){
+  const tp = tplById(state.tpl), td = T();
+  const fBox = $("fields"); fBox.innerHTML = "";
+  Object.keys(tp.fields).forEach(k => {
+    const f = tp.fields[k], lab = document.createElement("label");
+    lab.className = "f";
+    lab.innerHTML = `${f.label}${f.hint ? ` <small>${f.hint}</small>` : ""}` + (f.multi ? `<textarea id="f-${k}" rows="${Math.min(f.multi, 7)}"></textarea>` : `<input type="text" id="f-${k}">`);
+    fBox.appendChild(lab);
+    const inp = lab.querySelector("input,textarea"); inp.value = td[k];
+    inp.addEventListener("input", () => { td[k] = inp.value; render(); thumbsSoon(); if (tp.slots) renderSlotsUI(); });
+  });
+  const cBox = $("colors"); cBox.innerHTML = "";
+  Object.entries(tp.colors).forEach(([k, [label]]) => {
+    const lab = document.createElement("label"); lab.className = "color";
+    lab.innerHTML = `<input type="color" id="c-${k}"> ${label}`;
+    cBox.appendChild(lab);
+    const inp = lab.querySelector("input"); inp.value = td[k];
+    inp.addEventListener("input", () => { td[k] = inp.value; render(); thumbsSoon(); });
+  });
+  renderSlotsUI();
+}
+function renderSlotsUI(){
+  const tp = tplById(state.tpl);
+  $("ana-ui").hidden = !!tp.noAna;
+  const box = $("slots-ui"); box.innerHTML = ""; box.hidden = !tp.slots;
+  $("slots-note").hidden = !tp.slots;
+  $("slots-note").textContent = tp.video ? "Karelere fotoğraf ya da video koyabilirsin. Önizlemede kareyi sürükleyerek kadrajı, iki parmakla yakınlığı ayarla." : "Önizlemede kareyi sürükleyerek kadrajı, iki parmakla yakınlığı ayarla.";
+  if (!tp.slots) return;
+  tp.slots(T()).forEach(({ k, name }) => {
+    const m = mediaOf(state.tpl, k), th = (m.type === "video" ? m.poster : m.src) || SAMPLE;
+    const b = document.createElement("button"); b.type = "button"; b.className = "slot-b";
+    b.innerHTML = `<span class="sth" style="background-image:url('${th}')">${m.type === "video" && m.src ? "<i>video</i>" : m.src ? "" : "<i>boş</i>"}</span><span>${esc(name)}</span>`;
+    b.onclick = () => { state.sel = { t: "slot", k }; render(); pickSlot(k); };
+    box.appendChild(b);
+  });
+}
+
+/* ============================ Kayıt: bulut (db + assets), yedek olarak bu tarayıcı ============================ */
+const KEY = "paylasim-masasi-v2";
+const Cloud = { ref: null, assets: null, dl: null, timer: null, last: "", ready: false };
+const clone = o => JSON.parse(JSON.stringify(o));
+const stable = v => Array.isArray(v) ? "[" + v.map(stable).join(",") + "]"
+  : v && typeof v === "object" ? "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}" : JSON.stringify(v ?? null);
+const snap = () => ({ ...state, capOpen: false, sel: null });
+const isLocal = v => typeof v === "string" && (v.startsWith("data:") || v.startsWith("blob:"));
+function cloudBody(){
+  const o = clone(snap());
+  ["img", "av"].forEach(k => { if (isLocal(o[k])) o[k] = null; });
+  Object.values(o.t || {}).forEach(td => Object.values(td.media || {}).forEach(m => { if (isLocal(m.src)) m.src = null; if (isLocal(m.poster)) m.poster = null; }));
+  Object.values((o.plan && o.plan.items) || {}).forEach(it => { if (isLocal(it.thumb)) delete it.thumb; });
+  return o;
+}
+const setSync = t => { const el = $("sync"); if (el) el.textContent = t; };
+function save(){
+  const local = clone(snap());
+  Object.values(local.t || {}).forEach(td => Object.values(td.media || {}).forEach(m => { if (typeof m.src === "string" && m.src.startsWith("blob:")) m.src = null; }));
+  try { localStorage.setItem(KEY, JSON.stringify(local)); }
+  catch (e){ try { localStorage.setItem(KEY, JSON.stringify(cloudBody())); } catch (_){} }
+  if (!Cloud.ref || !Cloud.ready) return;
+  clearTimeout(Cloud.timer);
+  Cloud.timer = setTimeout(async () => {
+    const body = cloudBody(), js = stable(body);
+    if (js === Cloud.last){ Cloud.timer = null; return; }
+    setSync("Kaydediliyor…");
+    try { await Cloud.ref.set(body); Cloud.last = js; setSync("Buluta kaydedildi"); }
+    catch (e){ setSync(e && e.code === "permission_denied" ? "Sadece görüntüleme" : "Kaydedilemedi"); }
+    Cloud.timer = null;
+  }, 900);
+}
+async function initCloud(){
+  let db = null;
+  try { if (window.claude && claude.use) [db, Cloud.assets, Cloud.dl] = await Promise.all([claude.use("db"), claude.use("assets"), claude.use("downloads")]); } catch (e){}
+  if (!db){ setSync("Bu tarayıcıda kayıtlı"); return; }
+  Cloud.ref = db.doc("masa/durum"); setSync("Buluta bağlanıyor…");
+  const t = setTimeout(() => { if (!Cloud.ready) setSync("Buluta ulaşılamadı"); }, 10000);
+  Cloud.ref.onSnapshot(s => {
+    clearTimeout(t);
+    const first = !Cloud.ready; Cloud.ready = true;
+    if (!s.exists){ if (first) save(); setSync("Buluta kaydedildi"); return; }
+    const data = s.data(), js = stable(data);
+    if (js === Cloud.last || Cloud.timer || G.kind){ setSync("Buluta kaydedildi"); return; }
+    Cloud.last = js;
+    const localImg = state.img, localAv = state.av;
+    Object.assign(state, clone(data), { capOpen: false, sel: null });
+    if (!state.img && isLocal(localImg)) state.img = localImg;
+    if (!state.av && isLocal(localAv)) state.av = localAv;
+    if (!TEMPLATES.some(x => x.id === state.tpl)) state.tpl = TEMPLATES[0].id;
+    syncInputs(); renderFields(); renderThumbs(); render();
+    if (document.body.dataset.app === "plan" && $("sheet").hidden) renderPlan();
+    setSync("Buluta kaydedildi");
+  }, () => { clearTimeout(t); setSync("Bulut bağlantısı koptu, sayfayı yenile"); });
+}
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) Object.assign(state, s); } catch (e){}
+  state.sel = null;
+  if (!TEMPLATES.some(t => t.id === state.tpl)) state.tpl = TEMPLATES[0].id;
+}
+load();
+
+/* ============================ Fotoğraf ve video yükleme ============================ */
+const toDataURL = blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(blob); });
+async function uploadOr(blob, fallback){
+  if (Cloud.assets){
+    try { const r = await Cloud.assets.upload(blob); return { src: "/_blob/" + r.id, cloud: true }; }
+    catch (e){ return { src: fallback, cloud: false, err: e && e.code }; }
+  }
+  return { src: fallback, cloud: false };
+}
+function videoPoster(url){
+  return new Promise(res => {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    const fail = setTimeout(() => res(null), 10000);
+    v.addEventListener("loadeddata", () => { try { v.currentTime = Math.min(.15, (v.duration || 1) / 2); } catch (_){ } }, { once: true });
+    v.addEventListener("seeked", () => {
+      clearTimeout(fail);
+      const sc = Math.min(1, 1080 / Math.max(v.videoWidth, 1)), c = document.createElement("canvas");
+      c.width = Math.round(v.videoWidth * sc) || 540; c.height = Math.round(v.videoHeight * sc) || 960;
+      try { c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); c.toBlob(b => res(b), "image/jpeg", .85); } catch (_){ res(null); }
+    }, { once: true });
+    v.addEventListener("error", () => { clearTimeout(fail); res(null); }, { once: true });
+    v.load();
+  });
+}
+function pickSlot(k){
+  const tp = tplById(state.tpl), inp = $("slot-file");
+  inp.accept = tp.video && k !== "ana" ? "image/*,video/*" : "image/*";
+  inp.dataset.k = k; inp.click();
+}
+async function setSlotFile(key, file){
+  const tp = tplById(state.tpl), isVid = file.type.startsWith("video/");
+  const say = t => { $("hint").textContent = t; $("img-name").textContent = t; };
+  if (isVid && !(tp.video && key !== "ana")){ say("Bu şablon video almıyor. Videolar “Günün saatleri” ve “İki kare” şablonlarında kullanılabilir."); return; }
+  say(isVid ? "Video yükleniyor…" : "Fotoğraf yükleniyor…");
+  let src, poster = null, note = "";
+  if (isVid){
+    const local = URL.createObjectURL(file);
+    const pb = await videoPoster(local);
+    const up = await uploadOr(file, local); src = up.src;
+    if (Cloud.assets && !up.cloud) note = "Video buluta yüklenemedi (20 MB sınırı olabilir). Sadece bu cihazda görünür.";
+    if (pb){ const pu = await uploadOr(pb, await toDataURL(pb)); poster = pu.src; }
+  } else {
+    const up = await uploadOr(file, await toDataURL(file)); src = up.src;
+    if (Cloud.assets && !up.cloud) note = "Fotoğraf buluta yüklenemedi, sadece bu cihazda görünür.";
+  }
+  pushHistory();
+  if (key === "ana"){ state.img = src; state.zoom = 100; state.px = 50; state.py = 50; }
+  else T().media[key] = { src, type: isVid ? "video" : "image", poster, z: 100, px: 50, py: 50 };
+  state.sel = { t: "slot", k: key };
+  syncInputs(); renderSlotsUI(); render(); renderThumbs();
+  say(note || (isVid ? "Video eklendi." : "Fotoğraf eklendi."));
+  if (key === "ana") $("img-name").textContent = file.name;
+}
+$("slot-file").addEventListener("change", e => { const f = e.target.files[0], k = e.target.dataset.k; e.target.value = ""; if (f && k) setSlotFile(k, f); });
+
+/* ============================ Kontroller ============================ */
+function syncInputs(){
+  ["user", "loc", "caption"].forEach(f => $(f).value = state[f]);
+  ["zoom", "px", "py"].forEach(r => $(r).value = state[r]);
+  $("safe").checked = state.showSafe;
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
+  document.querySelectorAll("[data-ratio]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ratio === state.ratio)));
+  $("ratio-sec").hidden = state.mode === "story";
+  $("safe-wrap").hidden = state.mode !== "story";
+  $("cap-wrap").hidden = $("counter").hidden = state.mode === "story";
+  $("img-name").textContent = state.img ? "Kendi fotoğrafın" : "Örnek görsel";
+}
+["user", "loc", "caption"].forEach(f => $(f).addEventListener("input", e => { state[f] = e.target.value; if (f === "caption") state.capOpen = false; render(); if (f === "user") thumbsSoon(); }));
+["zoom", "px", "py"].forEach(r => $(r).addEventListener("input", e => { state[r] = +e.target.value; render(); thumbsSoon(); }));
+$("safe").addEventListener("change", e => { state.showSafe = e.target.checked; render(); });
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; state.sel = null; syncInputs(); renderThumbs(); render(); });
+document.querySelectorAll("[data-ratio]").forEach(b => b.onclick = () => { state.ratio = b.dataset.ratio; syncInputs(); renderThumbs(); render(); });
+$("reset-pos").onclick = () => { pushHistory(); T().off[state.mode] = {}; T().gs = 1; state.sel = null; render(); thumbsSoon(); };
+
+/* Telefonda Düzenle / Önizle geçişi */
+function setView(v){ if (v === "plan"){ setApp("plan"); return; } if (document.body.dataset.app === "plan") setApp("masa"); document.body.dataset.view = v;
+  document.querySelectorAll(".mob button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  window.scrollTo(0, 0); if (v === "preview") render(); }
+document.querySelectorAll(".mob button").forEach(b => b.onclick = () => setView(b.dataset.v));
+document.body.dataset.view = "edit";
+
+$("img-btn").onclick = () => pickSlot("ana");
+$("av-btn").onclick = () => $("av").click();
+$("av").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  state.av = (await uploadOr(f, await toDataURL(f))).src; render(); });
+
+/* ============================ Dışa aktarma ============================ */
+function showExport({ kind, blob, url, W, H, ext }){
+  $("m-img").hidden = kind !== "image"; $("m-vid").hidden = kind !== "video";
+  if (kind === "image") $("m-img").src = url; else { $("m-vid").src = url; $("m-vid").play().catch(() => {}); }
+  $("m-title").textContent = `${kind === "video" ? "Video" : "Görsel"} hazır · ${W}×${H}`;
+  $("modal").hidden = false;
+  const fname = `${state.mode === "story" ? "story" : "gonderi"}-${state.tpl}.${ext}`;
+  const note = $("m-note"), sv = $("m-save");
+  const extra = ext === "webm" ? " Bu tarayıcı videoyu WEBM verdi; Instagram MP4 ister. iPhone'da Safari ya da bilgisayarda güncel Chrome MP4 verir." : "";
+  if (!Cloud.dl){
+    // Claude dışında (örneğin GitHub Pages): telefonda paylaşım menüsü, bilgisayarda doğrudan indirme
+    sv.hidden = false; sv.disabled = false;
+    note.textContent = "Kaydet'e dokun. Telefonda paylaşım menüsü açılırsa “Resmi Kaydet” ya da “Videoyu Kaydet”i seç." + extra;
+    sv.onclick = async () => {
+      const file = new File([blob], fname, { type: blob.type || (ext === "png" ? "image/png" : "video/" + ext) });
+      const touch = window.matchMedia("(pointer:coarse)").matches;
+      if (touch && navigator.canShare && navigator.canShare({ files: [file] })){
+        try { await navigator.share({ files: [file] }); note.textContent = "Kaydedildi." + extra; return; }
+        catch (e){ if (e && e.name === "AbortError"){ note.textContent = "Kaydetme iptal edildi."; return; } }
+      }
+      try {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        note.textContent = "İndirildi." + extra;
+      } catch (e){ note.textContent = "İndirilemedi. Görsele basılı tut ya da sağ tıkla."; }
+    };
+    return;
+  }
+  sv.hidden = false; sv.disabled = false;
+  note.textContent = "Kaydet'e dokun, çıkan pencerede onayla. Telefonda paylaşım menüsü açılırsa “Resmi Kaydet” ya da “Videoyu Kaydet”i seç." + extra;
+  sv.onclick = async () => {
+    sv.disabled = true; note.textContent = "Kaydetme penceresi açılıyor…";
+    try { await Cloud.dl.save({ filename: fname, data: blob }); note.textContent = "Kaydedildi." + extra; }
+    catch (e){
+      const c = e && e.code;
+      note.textContent = c === "declined" ? "Kaydetme iptal edildi. Tekrar denemek için butona dokun."
+        : c === "rate_limited" ? "Açık bir kaydetme penceresi var. Onu kapatıp tekrar dene."
+        : "Bu görünümde kaydedilemedi. Sayfayı tarayıcıda açıp tekrar dene.";
+    }
+    sv.disabled = false;
+  };
+}
+$("export").onclick = async () => {
+  const btn = $("export"); btn.disabled = true; btn.textContent = "Hazırlanıyor…";
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const [W, H] = dims(), off = $("offstage"); off.innerHTML = "";
+    const stage = buildStage(state.tpl, state.mode, W, H, "still"); off.appendChild(stage);
+    const canvas = await html2canvas(stage, { width: W, height: H, scale: 1, backgroundColor: null, useCORS: true, logging: false });
+    off.innerHTML = "";
+    const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    showExport({ kind: "image", blob, url: canvas.toDataURL("image/png"), W, H, ext: "png" });
+  } catch (e){ $("hint").textContent = "Görsel oluşturulamadı. Sayfayı yenileyip tekrar dene."; }
+  finally { btn.disabled = false; btn.textContent = "PNG olarak al"; }
+};
+const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+function drawCover(ctx, it){
+  const el = it.el, sw = it.vid ? el.videoWidth : el.naturalWidth, sh = it.vid ? el.videoHeight : el.naturalHeight;
+  if (!sw || !sh) return;
+  const { x, y, w, h, m } = it, z = m.z / 100;
+  const s0 = Math.max(w / sw, h / sh), dw = sw * s0, dh = sh * s0;
+  const dx = x + (w - dw) * m.px / 100, dy = y + (h - dh) * m.py / 100, ox = x + w * m.px / 100, oy = y + h * m.py / 100;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.drawImage(el, ox + (dx - ox) * z, oy + (dy - oy) * z, dw * z, dh * z);
+  ctx.restore();
+}
+$("export-vid").onclick = async () => {
+  const btn = $("export-vid"), setT = t => btn.textContent = t;
+  btn.disabled = true; $("export").disabled = true;
+  try {
+    const cv0 = document.createElement("canvas");
+    if (!window.MediaRecorder || !cv0.captureStream) throw { msg: "Bu tarayıcı video kaydı yapamıyor. Telefonda Safari, bilgisayarda Chrome ile dene." };
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    setT("Hazırlanıyor…");
+    const [W, H] = dims(), off = $("offstage"); off.innerHTML = "";
+    const stage = buildStage(state.tpl, state.mode, W, H, "holes"); off.appendChild(stage);
+    const overlay = await html2canvas(stage, { width: W, height: H, scale: 1, backgroundColor: null, useCORS: true, logging: false });
+    const sr = stage.getBoundingClientRect();
+    const items = [...stage.querySelectorAll("[data-slot]")].map(el => { const r = el.getBoundingClientRect(); return { key: el.dataset.slot, x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height }; });
+    off.innerHTML = "";
+    for (const it of items){
+      const m = mediaOf(state.tpl, it.key); it.m = m;
+      if (m.type === "video" && m.src){
+        const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.loop = true; v.preload = "auto"; v.src = m.src;
+        await new Promise((res, rej) => { v.oncanplay = res; v.onerror = () => rej({ msg: "Bir video açılamadı. Videoyu yeniden yükleyip dene." }); setTimeout(res, 10000); v.load(); });
+        it.el = v; it.vid = true;
+      } else it.el = await loadImg((m.type === "video" ? m.poster : m.src) || SAMPLE);
+    }
+    const vids = items.filter(i => i.vid);
+    const dur = Math.min(15, Math.max(3, ...vids.map(i => isFinite(i.el.duration) ? i.el.duration : 5)));
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    const draw = () => { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); items.forEach(it => drawCover(ctx, it)); ctx.drawImage(overlay, 0, 0, W, H); };
+    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+    const mime = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : {});
+    const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    for (const it of vids){ try { it.el.currentTime = 0; await it.el.play(); } catch (_){} }
+    draw(); rec.start(250);
+    const t0 = performance.now();
+    await new Promise(res => { const tick = () => { draw(); const el = (performance.now() - t0) / 1000;
+      setT(`Kaydediliyor… ${Math.max(0, Math.ceil(dur - el))} sn`); if (el >= dur) res(); else requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+    await new Promise(res => { rec.onstop = res; rec.stop(); });
+    vids.forEach(it => it.el.pause());
+    const type = (rec.mimeType || mime || "video/webm").split(";")[0], ext = type.includes("mp4") ? "mp4" : "webm";
+    const blob = new Blob(chunks, { type });
+    showExport({ kind: "video", blob, url: URL.createObjectURL(blob), W, H, ext });
+  } catch (e){ $("hint").textContent = (e && e.msg) || "Video oluşturulamadı. Sayfayı yenileyip tekrar dene."; }
+  finally { btn.disabled = false; $("export").disabled = false; setT("Video olarak al"); }
+};
+$("m-close").onclick = () => { $("modal").hidden = true; $("m-vid").pause(); };
+$("modal").addEventListener("click", e => { if (e.target.id === "modal"){ $("modal").hidden = true; $("m-vid").pause(); } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ $("modal").hidden = true; $("m-vid").pause(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); undo(); }
+  if ((e.key === "Delete" || e.key === "Backspace") && state.sel && state.sel.t === "obj" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); $("o-del").click(); }
+});
+
+/* ============================ Haftalık plan ============================ */
+const PILLARS = {
+  mimari: { name: "Mimari okuma", c: "#a3201b", share: 30,
+    desc: "Bir yapıyı, detayı ya da malzemeyi kendi gözünden anlat. İnsanların kaydedip tekrar baktığı içerik buradan çıkar.",
+    ex: ["Bir yapıyı 5 karede oku", "Haftanın detayı: malzeme yakın çekim", "Plan ve fotoğraf yan yana"],
+    tags: "#mimarlık #mimari #architecture #architecturaldetail #architecturephotography #modernarchitecture #materiality" },
+  surec: { name: "Süreç", c: "#1d1c1a", share: 20,
+    desc: "Eskiz, maket, render ve masa başı. Seni takip etmek için bir sebep verir, güveni bu kurar.",
+    ex: ["Eskizden render'a 15 saniye", "Masamdan bugün", "Maketin yapım aşamaları"],
+    tags: "#mimarlıköğrencisi #architecturestudent #architecturalsketch #maket #architecturemodel #render #designprocess" },
+  yasam: { name: "Yaşam", c: "#6f7d4c", share: 25,
+    desc: "Şehir, kafe, ev ve gündelik rutin: mimariye bakan birinin hayatı. Yeni kişilere en çok bu taraf ulaşır.",
+    ex: ["Bir günüm: şehir, kafe, ofis", "Haftanın özeti", "Sevdiğim üç mekân"],
+    tags: "#lifestyle #istanbul #slowliving #cityscape #interiordesign #designlovers #weekendvibes" },
+  gorus: { name: "Görüş ve ipucu", c: "#b07a2a", share: 15,
+    desc: "Cesur bir fikir, işe yarayan bir araç ya da öğrenciye tavsiye. Yorum ve paylaşım getirir.",
+    ex: ["Cesur fikir: katılıyor musun?", "Kullandığım 3 araç", "Jüriden önce yaptığım 5 şey"],
+    tags: "#architecturetips #designthinking #architectlife #architectureschool #studytips" },
+  topluluk: { name: "Topluluk", c: "#5b6f86", share: 10,
+    desc: "Soru kutusu, anket, takipçiye cevap. Story'de ilişkiyi sıcak tutar, bir sonraki içeriğin fikrini verir.",
+    ex: ["Haftanın sorusu", "Anket: hangisi daha iyi?", "Gelecek hafta ne görmek istersiniz?"],
+    tags: "#architecturecommunity #designcommunity #askanarchitect" }
+};
+const FORMATS = { carousel: "Carousel", reels: "Reels", gonderi: "Tek gönderi", story: "Story" };
+const FMT_SHORT = { carousel: "Carousel", reels: "Reels", gonderi: "Gönderi", story: "Story" };
+let LINK = null; // Masada açılan plan kartı
+const FORMAT_WHY = { carousel: "Kaydetme ve paylaşım", reels: "Yeni kişilere erişim", gonderi: "Akışta duruş", story: "Takipçiyle bağ" };
+const STATUS = ["Fikir", "Hazırlanıyor", "Hazır", "Paylaşıldı"];
+const SUGGEST = [
+  { d: 0, time: "10:00", f: "story", p: "topluluk", tpl: "mesaj", title: "Haftanın sorusu", cap: "Soru kutusu: Bu hafta hangi yapıyı merak ediyorsunuz?" },
+  { d: 0, time: "19:30", f: "carousel", p: "mimari", tpl: "kapak", title: "Bir yapıyı 5 karede oku", cap: "Bu hafta [yapının adı]'nı beş karede okuyoruz: giriş, ışık, malzeme, plan ve en sevdiğim köşe.\n\nSonra tekrar bakmak için kaydet." },
+  { d: 1, time: "12:30", f: "story", p: "surec", tpl: "liste", title: "Masamdan bugün", cap: "Bugünün listesi: eskiz, maket, bir de kahve." },
+  { d: 2, time: "19:30", f: "reels", p: "surec", tpl: "saatler", title: "Eskizden render'a 15 saniye", cap: "Bir fikrin eskizden render'a yolculuğu. Hangi aşama en çok vaktimi alıyor sence?" },
+  { d: 3, time: "19:30", f: "gonderi", p: "gorus", tpl: "uyari", title: "Cesur fikir", cap: "Cesur bir fikir: [fikrin]. Katılıyor musun? Yorumlara yaz." },
+  { d: 4, time: "12:30", f: "story", p: "mimari", tpl: "secim", title: "Haftanın detayı", cap: "Haftanın detayı: [malzeme / birleşim]. Yakından bakınca neden bu kadar iyi?" },
+  { d: 5, time: "11:00", f: "reels", p: "yasam", tpl: "saatler", title: "Bir günüm: şehir, kafe, ofis", cap: "09.00 kahve, 12.00 şantiye, 18.00 gün batımı, 20.00 eskiz. Sıradan ama güzel bir gün." },
+  { d: 6, time: "11:00", f: "carousel", p: "yasam", tpl: "kamera", title: "Haftanın özeti", cap: "Bu haftadan kalanlar. En sevdiğin hangisi? 1'den 8'e." },
+  { d: 6, time: "20:00", f: "story", p: "topluluk", tpl: "notlar", title: "Gelecek hafta ne görmek istersiniz?", cap: "Anket: Gelecek hafta yapı analizi mi, bir günüm mü?" }
+];
+const CHECKS = [
+  ["ilksaat", "Her paylaşımdan sonraki ilk saat yorumlara cevap ver"],
+  ["story", "Her gün en az bir story at"],
+  ["yorum", "Mimari ve tasarım hesaplarında 10 gönderiye anlamlı yorum yaz"],
+  ["kaydet", "Bir carousel'i “kaydet” çağrısıyla bitir"],
+  ["isbirligi", "Bir mekânı, mimarı ya da kafeyi etiketle, iş birliği fikri not et"],
+  ["istatistik", "Pazar: İstatistikler'e bak, en çok kaydedilen gönderiyi not et"]
+];
+const GUN = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+const GUNK = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const pad2 = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let WK = monday(new Date());
+let OPEN = null;
+
+function PL(){
+  if (!state.plan || typeof state.plan !== "object") state.plan = {};
+  if (!state.plan.items) state.plan.items = {};
+  if (!state.plan.checks) state.plan.checks = {};
+  return state.plan;
+}
+const weekItems = () => {
+  const from = ymd(WK), to = ymd(addDays(WK, 6));
+  return Object.entries(PL().items).map(([id, it]) => ({ id, ...it })).filter(it => it.date >= from && it.date <= to);
+};
+
+function renderPlan(){
+  const d0 = WK, d6 = addDays(WK, 6), today = ymd(new Date());
+  $("wk-label").textContent = d0.getMonth() === d6.getMonth()
+    ? `${d0.getDate()}–${d6.getDate()} ${AY[d6.getMonth()]} ${d6.getFullYear()}`
+    : `${d0.getDate()} ${AY[d0.getMonth()]} – ${d6.getDate()} ${AY[d6.getMonth()]} ${d6.getFullYear()}`;
+  $("wk-today").hidden = ymd(WK) === ymd(monday(new Date()));
+  const items = weekItems();
+  $("wk-title").innerHTML = `${d0.getDate()} ${AY[d0.getMonth()]} <i>haftası</i>`;
+  $("wk-count").textContent = `${items.filter(it => (it.status || 0) >= 2).length} / ${items.length} hazır`;
+  $("week").innerHTML = [...Array(7)].map((_, i) => {
+    const day = addDays(WK, i), key = ymd(day);
+    const its = items.filter(it => it.date === key).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+    return `<div class="day${key === today ? " today" : ""}">
+      <div class="day-h"><b>${GUNK[i]}</b><span>${day.getDate()}</span></div>
+      ${its.map(it => { const p = PILLARS[it.pillar] || PILLARS.mimari;
+        return `<button type="button" class="it${it.status === 3 ? " done" : ""}${OPEN === it.id ? " open" : ""}" data-id="${it.id}" style="--pc:${p.c}" title="${esc(it.title || "")} · ${STATUS[it.status || 0]}">
+          <span class="th" data-thumb="${it.id}">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ""}
+            <em class="tm">${esc(it.time || "")}</em>${it.status === 3 ? `<em class="ok">✓</em>` : ""}<em class="fb f-${it.format}">${FMT_SHORT[it.format] || ""}</em></span>
+          <span class="ti"><i></i>${esc(it.title || "Başlıksız fikir")}</span></button>`; }).join("")}
+      <button type="button" class="add" data-add="${key}" aria-label="${GUN[i]} gününe ekle">+</button></div>`;
+  }).join("");
+  // görseli olmayan kartlara şablonun küçük önizlemesi
+  $("week").querySelectorAll("[data-thumb]").forEach(th => {
+    const it = PL().items[th.dataset.thumb]; if (!it || it.thumb) return;
+    if (!it.tpl || !TEMPLATES.some(t => t.id === it.tpl)){ th.classList.add("ph"); th.insertAdjacentHTML("afterbegin", `<span class="phn">${esc((PILLARS[it.pillar] || {}).name || "")}</span>`); return; }
+    const mode = it.format === "story" || it.format === "reels" ? "story" : "post";
+    const [W, H] = mode === "story" ? SIZES.story : SIZES["4:5"];
+    const inner = document.createElement("div"); inner.className = "thi";
+    inner.appendChild(buildStage(it.tpl, mode, W, H, "still"));
+    th.insertBefore(inner, th.firstChild);
+    requestAnimationFrame(() => { inner.style.transform = `scale(${th.clientWidth / W})`; });
+  });
+
+  // denge
+  const feed = items.filter(it => it.format !== "story").length, story = items.filter(it => it.format === "story").length;
+  const total = items.length || 1;
+  $("pl-bal").innerHTML = `<span><b>${feed}</b>&nbsp;akış paylaşımı</span><span><b>${story}</b>&nbsp;story</span><span class="sep"></span>` +
+    Object.entries(PILLARS).map(([k, p]) => { const n = items.filter(it => it.pillar === k).length, tgt = Math.max(1, Math.round(p.share / 100 * Math.max(total, 8)));
+      return `<span style="--pc:${p.c}" class="${n ? "" : "zero"}"><i></i>${p.name} <b>${n}</b><em>/ ~${tgt}</em></span>`; }).join("");
+  $("pl-empty").hidden = items.length > 0;
+
+  // kontrol listesi
+  const wk = ymd(WK), ch = PL().checks[wk] || {};
+  $("checks").innerHTML = CHECKS.map(([k, t]) => `<label><input type="checkbox" data-chk="${k}"${ch[k] ? " checked" : ""}><span>${t}</span></label>`).join("");
+  $("chk-count").textContent = `${CHECKS.filter(([k]) => ch[k]).length} / ${CHECKS.length}`;
+
+  // sonuçlar
+  const posted = items.filter(it => it.status === 3);
+  const sum = k => posted.reduce((a, it) => a + (+it[k] || 0), 0);
+  const best = posted.slice().sort((a, b) => (+b.saves || 0) - (+a.saves || 0))[0];
+  const fmt = n => n.toLocaleString("tr-TR");
+  $("res").innerHTML = `<div><b>${posted.length}<small> / ${items.length}</small></b><span>Paylaşıldı</span></div>
+    <div><b>${fmt(sum("reach"))}</b><span>Toplam erişim</span></div>
+    <div><b>${fmt(sum("saves"))}</b><span>Kaydetme</span></div>
+    <div><b>${fmt(sum("follows"))}</b><span>Yeni takipçi</span></div>`;
+  $("res-best").textContent = best && (+best.saves || +best.reach)
+    ? `Bu haftanın en iyisi: “${best.title}” (${PILLARS[best.pillar]?.name || ""}, ${FORMATS[best.format]}). Gelecek hafta bu temadan bir tane daha ekle.`
+    : "Paylaştığın içeriğin durumunu “Paylaşıldı” yapıp erişim, kaydetme ve yeni takipçi sayısını gir; en iyi içerik burada görünür.";
+}
+
+function renderStrategy(){
+  $("pillars").innerHTML = Object.entries(PILLARS).map(([k, p]) => `<div class="pil" style="--pc:${p.c}">
+      <div class="pil-h"><b>${p.name}</b><span>%${p.share}</span></div>
+      <p>${p.desc}</p>
+      <ul>${p.ex.map(e => `<li>${e}</li>`).join("")}</ul>
+      <div class="tags">${p.tags}</div>
+      <button type="button" class="link" data-copytags="${k}">Etiketleri kopyala</button></div>`).join("");
+  $("rhythm").innerHTML = SUGGEST.map(s => `<li><span class="rd">${GUN[s.d]}</span><span class="rt">${s.time}</span><span class="rf">${FORMATS[s.f]}</span><span class="rp" style="--pc:${PILLARS[s.p].c}"><i></i>${s.title}</span></li>`).join("");
+}
+
+function newItem(date, extra = {}){
+  const id = uid();
+  PL().items[id] = { date, time: "19:30", format: "gonderi", pillar: "mimari", title: "", caption: "", tags: "", tpl: "", status: 0, ...extra };
+  save(); renderPlan(); openSheet(id);
+}
+function fillWeek(){
+  const items = weekItems(); let n = 0;
+  SUGGEST.forEach(s => {
+    const date = ymd(addDays(WK, s.d));
+    if (items.some(it => it.date === date && it.title === s.title)) return;
+    PL().items[uid()] = { date, time: s.time, format: s.f, pillar: s.p, title: s.title, caption: s.cap, tags: PILLARS[s.p].tags, tpl: s.tpl, status: 0 }; n++;
+  });
+  save(); renderPlan();
+  $("pl-note").textContent = n ? `${n} öneri eklendi. Her birine dokunup kendi fikrinle değiştir.` : "Bu haftada öneriler zaten var.";
+}
+
+function openSheet(id){
+  const it = PL().items[id]; if (!it) return;
+  OPEN = id;
+  $("sh-tpl").innerHTML = `<option value="">Şablon yok</option>` + TEMPLATES.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+  $("sh-pillar").innerHTML = Object.entries(PILLARS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
+  $("sh-format").innerHTML = Object.entries(FORMATS).map(([k, n]) => `<option value="${k}">${n} · ${FORMAT_WHY[k]}</option>`).join("");
+  $("sh-status").innerHTML = STATUS.map((s, i) => `<option value="${i}">${s}</option>`).join("");
+  ["title", "date", "time", "format", "pillar", "tpl", "caption", "tags", "reach", "saves", "follows"].forEach(k => { $("sh-" + k).value = it[k] ?? ""; });
+  $("sh-status").value = String(it.status || 0);
+  $("sh-del").textContent = "Sil"; $("sh-del").dataset.sure = "";
+  $("sh-thumb").innerHTML = it.thumb ? `<img src="${esc(it.thumb)}" alt="Planlanan tasarım">` : "";
+  $("sh-thumb").hidden = !it.thumb; $("sh-unthumb").hidden = !it.thumb;
+  $("sh-copy-note").textContent = "";
+  sheetSync();
+  showSheet(true);
+  if (!it.title) setTimeout(() => $("sh-title").focus(), 50);
+}
+function sheetSync(){
+  const it = PL().items[OPEN]; if (!it) return;
+  $("sh-results").hidden = (it.status || 0) !== 3;
+  const p = PILLARS[it.pillar];
+  $("sh-ideas").innerHTML = p ? `Bu temadan fikirler: ${p.ex.map(e => `<button type="button" class="chip" data-idea="${esc(e)}">${e}</button>`).join(" ")}` : "";
+  $("sh-open").disabled = false;
+}
+function closeSheet(){ showSheet(false); OPEN = null; renderPlan(); }
+
+["title", "date", "time", "format", "pillar", "tpl", "caption", "tags", "reach", "saves", "follows", "status"].forEach(k => {
+  const el = $("sh-" + k);
+  el.addEventListener(el.tagName === "SELECT" || el.type === "date" || el.type === "time" ? "change" : "input", () => {
+    const it = PL().items[OPEN]; if (!it) return;
+    let v = el.value;
+    if (k === "status") v = +v;
+    if (["reach", "saves", "follows"].includes(k)) v = v === "" ? "" : Math.max(0, +v);
+    if (k === "date" && !v) return;
+    it[k] = v;
+    if (k === "pillar" && !it.tags){ it.tags = PILLARS[v].tags; $("sh-tags").value = it.tags; }
+    if (k === "date"){ const d = new Date(v + "T12:00"); WK = monday(d); }
+    save(); renderPlan(); sheetSync();
+  });
+});
+$("sh-ideas").addEventListener("click", e => { const b = e.target.closest("[data-idea]"); if (!b) return;
+  const it = PL().items[OPEN]; it.title = b.dataset.idea; $("sh-title").value = it.title; save(); renderPlan(); });
+$("sh-addtags").onclick = () => { const it = PL().items[OPEN]; if (!it) return; it.tags = PILLARS[it.pillar].tags; $("sh-tags").value = it.tags; save(); };
+$("sh-close").onclick = closeSheet;
+$("sh-del").onclick = () => {
+  const b = $("sh-del");
+  if (!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Emin misin? Sil"; return; }
+  delete PL().items[OPEN]; save(); closeSheet();
+};
+$("sh-copy").onclick = () => {
+  const it = PL().items[OPEN]; if (!it) return;
+  const text = [it.caption, it.tags].filter(Boolean).join("\n\n");
+  const done = ok => { $("sh-copy-note").textContent = ok ? "Kopyalandı." : "Kopyalanamadı. Metni seçip kopyala."; if (!ok){ $("sh-caption").focus(); $("sh-caption").select(); } };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e){ done(false); }
+};
+$("sh-open").onclick = () => {
+  const it = PL().items[OPEN]; if (!it) return;
+  if (it.tpl && TEMPLATES.some(t => t.id === it.tpl)) state.tpl = it.tpl;
+  state.mode = it.format === "story" || it.format === "reels" ? "story" : "post";
+  if (state.mode === "post") state.ratio = "4:5";
+  if (it.caption || it.tags) state.caption = [it.caption, it.tags].filter(Boolean).join("\n\n");
+  LINK = OPEN;
+  state.sel = null; showSheet(false); OPEN = null;
+  syncInputs(); renderFields(); renderThumbs(); render();
+  setApp("masa");
+  if (window.matchMedia("(max-width:760px)").matches) setView("edit");
+  updateLinkBtn();
+};
+$("sh-unthumb").onclick = () => { const it = PL().items[OPEN]; if (!it) return; delete it.thumb; save(); openSheet(OPEN); renderPlan(); };
+
+/* Masadaki tasarımın küçük görselini plan kartına koy */
+async function snapThumb(){
+  const [W, H] = dims(), off = $("offstage"); off.innerHTML = "";
+  const st = buildStage(state.tpl, state.mode, W, H, "still"); off.appendChild(st);
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const c = await html2canvas(st, { width: W, height: H, scale: .3, backgroundColor: null, useCORS: true, logging: false });
+  off.innerHTML = "";
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+  return (await uploadOr(blob, c.toDataURL("image/jpeg", .82))).src;
+}
+function updateLinkBtn(){
+  const it = LINK && PL().items[LINK];
+  if (!it) LINK = null;
+  $("to-plan").textContent = it ? `Plana kaydet: ${it.title || "kart"}` : "Plana ekle";
+  $("to-plan-x").hidden = !it;
+}
+$("week").addEventListener("click", e => {
+  const it = e.target.closest("[data-id]"); if (it){ openSheet(it.dataset.id); return; }
+  const add = e.target.closest("[data-add]"); if (add) newItem(add.dataset.add);
+});
+$("checks").addEventListener("change", e => { const k = e.target.dataset.chk; if (!k) return;
+  const wk = ymd(WK); PL().checks[wk] = { ...(PL().checks[wk] || {}), [k]: e.target.checked }; save(); renderPlan(); });
+$("pillars").addEventListener("click", e => { const b = e.target.closest("[data-copytags]"); if (!b) return;
+  const t = PILLARS[b.dataset.copytags].tags;
+  try { navigator.clipboard.writeText(t).then(() => { b.textContent = "Kopyalandı"; setTimeout(() => b.textContent = "Etiketleri kopyala", 1500); }, () => {}); } catch (_){} });
+$("wk-prev").onclick = () => { WK = addDays(WK, -7); $("pl-note").textContent = ""; renderPlan(); };
+$("wk-next").onclick = () => { WK = addDays(WK, 7); $("pl-note").textContent = ""; renderPlan(); };
+$("wk-today").onclick = () => { WK = monday(new Date()); renderPlan(); };
+$("wk-fill").onclick = fillWeek;
+$("to-plan").onclick = async () => {
+  const btn = $("to-plan"), label = btn.textContent; btn.disabled = true; btn.textContent = "Kaydediliyor…";
+  let thumb = null;
+  try { thumb = await snapThumb(); } catch (e){}
+  btn.disabled = false; btn.textContent = label;
+  const it = LINK && PL().items[LINK];
+  if (it){
+    Object.assign(it, { tpl: state.tpl, caption: state.caption, status: Math.max(it.status || 0, 1) });
+    if (thumb) it.thumb = thumb;
+    const id = LINK; LINK = null; updateLinkBtn();
+    WK = monday(new Date(it.date + "T12:00")); save(); setApp("plan"); openSheet(id); return;
+  }
+  openAddDialog(thumb);
+};
+
+/* Plana ekle penceresi: gün, saat, biçim ve tema seç */
+const TPL_PILLAR = { liste: "surec", kelimeler: "yasam", kapak: "mimari", polaroid: "topluluk", takvim: "yasam", mesaj: "yasam", album: "yasam", etiket: "yasam",
+  secim: "gorus", notlar: "gorus", uyari: "gorus", baloncuk: "yasam", saatler: "yasam", muzik: "yasam", gunler: "yasam", kamera: "yasam" };
+const PA = { thumb: null, date: null };
+function openAddDialog(thumb){
+  PA.thumb = thumb;
+  const today = new Date(), todayK = ymd(today);
+  PA.date = todayK;
+  const first = (state.caption || "").split("\n").map(s => s.trim()).find(Boolean) || "";
+  $("pa-title").value = first.length > 48 ? first.slice(0, 46).trimEnd() + "…" : (first || tplById(state.tpl).name);
+  $("pa-time").value = "19:30";
+  $("pa-format").innerHTML = Object.entries(FORMATS).map(([k, n]) => `<option value="${k}">${n} · ${FORMAT_WHY[k]}</option>`).join("");
+  $("pa-format").value = state.mode === "story" ? (hasVideo() ? "reels" : "story") : "gonderi";
+  $("pa-pillar").innerHTML = Object.entries(PILLARS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
+  $("pa-pillar").value = TPL_PILLAR[state.tpl] || "mimari";
+  $("pa-prev").innerHTML = thumb ? `<img src="${esc(thumb)}" alt="Hazırladığın tasarım">` : "";
+  $("pa-prev").hidden = !thumb;
+  renderAddDays();
+  $("pa").hidden = false;
+}
+function renderAddDays(){
+  const m0 = monday(new Date()), todayK = ymd(new Date());
+  const count = k => Object.values(PL().items).filter(it => it.date === k).length;
+  const row = start => [...Array(7)].map((_, i) => { const d = addDays(start, i), k = ymd(d), n = count(k);
+    return `<button type="button" class="pa-day${k < todayK ? " past" : ""}" data-day="${k}" aria-pressed="${k === PA.date}"><span>${GUNK[i]}</span><b>${d.getDate()}</b><small>${n ? n + " paylaşım" : "boş"}</small></button>`; }).join("");
+  $("pa-days").innerHTML = `<span class="sub-label pa-wk">Bu hafta</span>${row(m0)}<span class="sub-label pa-wk">Gelecek hafta</span>${row(addDays(m0, 7))}`;
+}
+$("pa-days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; PA.date = b.dataset.day; renderAddDays(); });
+$("pa-cancel").onclick = () => { $("pa").hidden = true; };
+$("pa").addEventListener("click", e => { if (e.target.id === "pa") $("pa").hidden = true; });
+$("pa-ok").onclick = () => {
+  const id = uid(), date = PA.date;
+  PL().items[id] = { date, time: $("pa-time").value || "19:30", format: $("pa-format").value, pillar: $("pa-pillar").value,
+    title: $("pa-title").value.trim() || tplById(state.tpl).name, caption: state.caption, tags: PILLARS[$("pa-pillar").value].tags,
+    tpl: state.tpl, status: 2, ...(PA.thumb ? { thumb: PA.thumb } : {}) };
+  $("pa").hidden = true;
+  const d = new Date(date + "T12:00");
+  WK = monday(d); save(); setApp("plan");
+  $("pl-note").textContent = `Plana eklendi: ${GUN[(d.getDay() + 6) % 7]} ${d.getDate()} ${AY[d.getMonth()]}, ${PL().items[id].time}. Karta dokunup açıklamayı ve etiketleri düzenleyebilirsin.`;
+  const card = document.querySelector(`#week [data-id="${id}"]`);
+  if (card){ card.classList.add("open"); card.scrollIntoView({ block: "nearest", inline: "center" }); }
+};
+$("to-plan-x").onclick = () => { LINK = null; updateLinkBtn(); };
+
+function setApp(a){
+  document.body.dataset.app = a;
+  document.querySelectorAll(".apps button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.app === a)));
+  if (a === "plan"){ renderPlan(); document.querySelectorAll(".mob button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === "plan"))); }
+  else { showSheet(false); OPEN = null; }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".apps button").forEach(b => b.onclick = () => setApp(b.dataset.app));
+document.body.dataset.app = "masa";
+renderStrategy();
+
+function showSheet(b){ $("sheet").hidden = !b; $("sheet-scrim").hidden = !b; }
+$("sheet-scrim").onclick = () => closeSheet();
+
+syncInputs(); renderFields(); renderThumbs(); render();
+initCloud();
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { render(); renderThumbs(); }, 120); });
+if (document.fonts) document.fonts.ready.then(() => { render(); renderThumbs(); });
+</script>
+</body>
+</html>
