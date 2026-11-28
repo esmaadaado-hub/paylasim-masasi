@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Playfair+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=DM+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@400;500;700&family=DM+Mono:wght@400&family=Montserrat:ital,wght@0,300;0,400;0,700;1,400&family=Pacifico&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Anton&family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Fredoka:wght@300;400;700&family=Oswald:wght@300;400;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 /* Layout: portfolyo sitesiyle aynı dil — 12 sütunlu ızgara, 48px üst çubuk, kırmızı numaralı bölümler;
@@ -186,6 +186,15 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .chip{font:inherit;font-size:12.5px;border:1px solid var(--line);background:none;padding:7px 12px;cursor:pointer;color:var(--ink)}
 .chip:hover{border-color:var(--red);color:var(--red)}
 .chip.del{border-color:var(--red);color:var(--red)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fonts{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;max-width:100%}
+.fchip{flex:none;font-size:16px;line-height:1.1;border:1px solid var(--line);background:none;padding:9px 13px;cursor:pointer;color:var(--ink);border-radius:999px;white-space:nowrap}
+.fchip:hover{border-color:var(--ink)}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.seg3{display:inline-flex;border:1px solid var(--ink)}
+.seg3 button{font:inherit;font-size:12.5px;background:none;border:0;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.seg3 button+button{border-left:1px solid var(--ink)}
+.seg3 button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .link:disabled{color:var(--line);border-bottom-color:var(--line);cursor:default}
 .sz{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--muted)}
 .sz span{flex:none;width:84px}
@@ -416,6 +425,11 @@ body:not([data-app="plan"]) #plan-view{display:none}
       <div class="sec-body">
         <div id="fields" style="display:flex;flex-direction:column;gap:18px"></div>
         <div style="display:flex;flex-direction:column;gap:10px">
+          <span class="sub-label">Tüm yazıların yazı tipi <small>· tek bir yazıyı değiştirmek için önizlemede ona dokun</small></span>
+          <div class="fonts" id="a-fonts"></div>
+          <div class="eb-row"><div class="seg3" id="a-weight"><button type="button" data-w="300" style="font-weight:300">İnce</button><button type="button" data-w="400">Normal</button><button type="button" data-w="700" style="font-weight:700">Kalın</button></div><button class="chip" id="a-ital" type="button" style="font-style:italic">Eğik</button><button class="link" id="a-freset" type="button">Şablonun yazı tipleri</button></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
           <span class="sub-label">Renkler</span>
           <div class="row" id="colors" style="gap:24px"></div>
         </div>
@@ -452,6 +466,9 @@ body:not([data-app="plan"]) #plan-view{display:none}
       <div id="eb-obj" hidden style="display:flex;flex-direction:column;gap:10px">
         <label class="sz" for="osize"><span>Boyut</span><input type="range" id="osize" min="20" max="400" value="100"><b id="osize-v">100%</b></label>
         <div class="eb-row"><button class="chip" id="o-minus" type="button">− Küçült</button><button class="chip" id="o-plus" type="button">+ Büyüt</button><button class="chip del" id="o-del" type="button">Sil</button></div>
+        <span class="sub-label">Yazı tipi</span>
+        <div class="fonts" id="o-fonts"></div>
+        <div class="eb-row"><div class="seg3" id="o-weight"><button type="button" data-w="300" style="font-weight:300">İnce</button><button type="button" data-w="400">Normal</button><button type="button" data-w="700" style="font-weight:700">Kalın</button></div><button class="chip" id="o-ital" type="button" style="font-style:italic">Eğik</button><button class="link" id="o-freset" type="button">Varsayılan</button></div>
       </div>
       <div id="eb-slot" hidden style="display:flex;flex-direction:column;gap:10px">
         <label class="sz" for="szoom"><span>Yakınlaştır</span><input type="range" id="szoom" min="100" max="400" value="100"><b id="szoom-v">100%</b></label>
@@ -585,6 +602,25 @@ body:not([data-app="plan"]) #plan-view{display:none}
 <script>
 /* ============================ Yardımcılar ============================ */
 const SERIF = "'Playfair Display',Georgia,serif";
+/* Instagram story yazı stillerine yakın, serbestçe kullanılabilen Google yazı tipleri */
+const FONTS = [
+  { k: "klasik", n: "Klasik", css: "'Inter',system-ui,sans-serif" },
+  { k: "modern", n: "Modern", css: "'Montserrat',sans-serif" },
+  { k: "neon", n: "Neon", css: "'Pacifico',cursive", glow: true },
+  { k: "daktilo", n: "Daktilo", css: "'Courier Prime',monospace" },
+  { k: "guclu", n: "Güçlü", css: "'Anton',sans-serif" },
+  { k: "komik", n: "Komik", css: "'Comic Neue',cursive" },
+  { k: "serif", n: "Serif", css: "'Playfair Display',Georgia,serif" },
+  { k: "edebiyat", n: "Edebiyat", css: "'Cormorant Garamond',Georgia,serif" },
+  { k: "editor", n: "Editör", css: "'Libre Baskerville',Georgia,serif" },
+  { k: "poster", n: "Poster", css: "'Bebas Neue',sans-serif" },
+  { k: "baloncuk", n: "Baloncuk", css: "'Fredoka',sans-serif" },
+  { k: "sikisik", n: "Sıkışık", css: "'Oswald',sans-serif" },
+  { k: "elyazisi", n: "El yazısı", css: "'Caveat',cursive" },
+  { k: "portfolyo", n: "Portfolyo", css: "'Inter Tight',sans-serif" }
+];
+const FONT_BY = Object.fromEntries(FONTS.map(f => [f.k, f]));
+let STAGE_N = 0;
 const SANS = "'Inter',system-ui,sans-serif", HAND = "'Caveat',cursive", MONO = "'DM Mono',monospace";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const br = s => esc(s).replace(/\n/g, "<br>");
@@ -1049,7 +1085,8 @@ function buildStage(tplId, mode, W, H, how = "live"){
     bg: td.bg || "#ffffff", fg: td.fg || "#111111", ac: td.ac || "#111111", user: esc(state.user) };
   const el = document.createElement("div");
   el.style.cssText = `position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${how === "holes" ? "transparent" : "#ddd"};font-family:${SANS}`;
-  el.innerHTML = (tp.photo === false ? "" : d.img) + tp.render(d, W, H, safeFor(mode));
+  const sid = "st" + (++STAGE_N); el.id = sid;
+  el.innerHTML = fontCSS(sid, td.style) + (tp.photo === false ? "" : d.img) + tp.render(d, W, H, safeFor(mode));
   return el;
 }
 
@@ -1211,8 +1248,52 @@ function gWheel(e){
   render();
 }
 
+/* ============================ Yazı tipi, kalınlık, eğik ============================ */
+/* Şablonun her yazısı kendi yazı tipini satır içinde tanımlar; seçilen stil bunun üstüne yazılır.
+   "*" anahtarı tüm yazılar, diğer anahtarlar tek bir öğe içindir ve tek öğe ayarı tümünün önüne geçer. */
+function fontCSS(sid, style){
+  if (!style) return "";
+  const keys = Object.keys(style).sort((a, b) => (a === "*" ? -1 : b === "*" ? 1 : 0));
+  let css = "";
+  keys.forEach(k => {
+    const v = style[k] || {}, f = FONT_BY[v.f];
+    const decl = [f ? `font-family:${f.css}!important` : "", v.w ? `font-weight:${v.w}!important` : "",
+      v.i != null ? `font-style:${v.i ? "italic" : "normal"}!important` : "",
+      f && f.glow ? "text-shadow:0 0 6px currentColor,0 0 20px currentColor!important" : ""].filter(Boolean).join(";");
+    if (!decl) return;
+    const base = k === "*" ? `#${sid} [data-drag]` : `#${sid} [data-drag="${k}"]`;
+    css += `${base},${base} *{${decl}}`;
+  });
+  return css ? `<style>${css}</style>` : "";
+}
+function renderFontUI(prefix, key){
+  const cur = key ? ((T().style || {})[key] || {}) : {};
+  $(prefix + "-fonts").innerHTML = FONTS.map(f => `<button type="button" class="fchip" data-f="${f.k}" aria-pressed="${cur.f === f.k}" style="font-family:${f.css}">${f.n}</button>`).join("");
+  $(prefix + "-weight").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(String(cur.w || "") === b.dataset.w)));
+  $(prefix + "-ital").setAttribute("aria-pressed", String(!!cur.i));
+}
+function setStyle(key, patch){
+  if (!key) return;
+  pushHistory();
+  const td = T(); td.style = td.style || {};
+  const v = { ...(td.style[key] || {}), ...patch };
+  Object.keys(v).forEach(k => { if (v[k] == null || v[k] === "" || v[k] === false) delete v[k]; });
+  if (Object.keys(v).length) td.style[key] = v; else delete td.style[key];
+  render(); thumbsSoon();
+}
+[["o", () => state.sel && state.sel.t === "obj" ? state.sel.k : null], ["a", () => "*"]].forEach(([p, keyOf]) => {
+  $(p + "-fonts").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return;
+    const k = keyOf(), cur = ((T().style || {})[k] || {}); setStyle(k, { f: cur.f === b.dataset.f ? null : b.dataset.f }); });
+  $(p + "-weight").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (!b) return;
+    const k = keyOf(), cur = ((T().style || {})[k] || {}); setStyle(k, { w: String(cur.w || "") === b.dataset.w ? null : +b.dataset.w }); });
+  $(p + "-ital").onclick = () => { const k = keyOf(), cur = ((T().style || {})[k] || {}); setStyle(k, { i: !cur.i }); };
+  $(p + "-freset").onclick = () => { const k = keyOf(); if (!k || !(T().style || {})[k]) return; pushHistory(); delete T().style[k]; render(); thumbsSoon(); };
+});
+
 /* ============================ Düzenleme çubuğu ============================ */
 function updateEditBar(){
+  renderFontUI("a", "*");
+  if (state.sel && state.sel.t === "obj") renderFontUI("o", state.sel.k);
   const sel = state.sel, td = T(), tp = tplById(state.tpl);
   $("eb-obj").hidden = !(sel && sel.t === "obj");
   $("eb-slot").hidden = !(sel && sel.t === "slot");
