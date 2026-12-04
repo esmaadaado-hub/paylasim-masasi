@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Masa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Paylaşım Masası</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@400;500;700&family=DM+Mono:wght@400&family=Montserrat:ital,wght@0,300;0,400;0,700;1,400&family=Pacifico&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Anton&family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Fredoka:wght@300;400;700&family=Oswald:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@400;500;700&family=DM+Mono:wght@400&family=Montserrat:ital,wght@0,300;0,400;0,700;1,400&family=Pacifico&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Anton&family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Fredoka:wght@300;400;700&family=Oswald:wght@300;400;700&family=Pinyon+Script&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 /* Layout: portfolyo sitesiyle aynı dil — 12 sütunlu ızgara, 48px üst çubuk, kırmızı numaralı bölümler;
@@ -211,6 +219,10 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .sizer label span{flex:none;width:84px}
 .sizer label b{flex:none;width:42px;text-align:right;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
 .mob{display:none}
+.eb-tabs{display:none}
+.eb-pane[hidden]{display:none!important}
+.eb-pane .f{font-size:12.5px}
+#eb-renk{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
 @media (max-width:760px){
   input[type=text],textarea{font-size:16px}
   input[type=range]{height:30px}
@@ -223,7 +235,15 @@ input[type=range]{width:100%;accent-color:var(--red)}
   .mob button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:5px;text-decoration-thickness:1.5px}
   body[data-view="edit"] .preview-col{display:none}
   body[data-view="preview"] .controls,body[data-view="preview"] .hero{display:none}
-  body[data-view="preview"] .preview-col{padding-top:20px}
+  body[data-view="preview"] .preview-col{padding-top:14px}
+  body[data-view="preview"] .phone{max-width:var(--phw,360px)}
+  body[data-view="preview"] .work{padding-bottom:calc(var(--ebh) + 90px)}
+  body[data-view="preview"]{--ebh:min(36svh,300px)}
+  body[data-view="preview"] .edit-bar{position:fixed;left:0;right:0;bottom:var(--mobh,52px);height:var(--ebh);max-width:none;z-index:25;background:var(--paper);
+    border-top:1px solid var(--ink);padding:10px max(16px,env(safe-area-inset-left,0px)) 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;gap:12px}
+  body[data-view="preview"] .eb-tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);font-size:13px}
+  .eb-tabs button{font:inherit;background:none;border:0;padding:4px 0 9px;color:var(--muted);cursor:pointer;margin-bottom:-1px;border-bottom:1.5px solid transparent}
+  .eb-tabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--red)}
   .work{padding-bottom:120px}
   .preview-col{margin-bottom:0}
   .tpls{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
@@ -381,7 +401,7 @@ body:not([data-app="plan"]) #plan-view{display:none}
 <section class="hero grid">
   <h1>Paylaşım Masası<i>.</i></h1>
   <p class="sub">Gönderini ve story'ni paylaşmadan önce akışta nasıl duracağını gör.</p>
-  <p class="meta">21 şablon · Gönderi 1080×1350 · Story 1080×1920</p>
+  <p class="meta">27 şablon · Gönderi 1080×1350 · Story 1080×1920</p>
 </section>
 
 <div class="work grid">
@@ -463,6 +483,10 @@ body:not([data-app="plan"]) #plan-view{display:none}
     </div>
     <div class="edit-bar" id="edit-bar">
       <div class="eb-row"><span class="t" id="eb-title">Bir yazıya, öğeye ya da fotoğrafa dokun</span><button class="link" id="undo" type="button" disabled>↶ Geri al</button></div>
+      <div class="eb-tabs" id="eb-tabs"><button type="button" data-ebt="sec" aria-pressed="true">Seçili öğe</button><button type="button" data-ebt="yazi" aria-pressed="false">Yazılar</button><button type="button" data-ebt="renk" aria-pressed="false">Renkler</button></div>
+      <div id="eb-yazi" class="eb-pane" hidden></div>
+      <div id="eb-renk" class="eb-pane" hidden></div>
+      <div id="eb-sec" class="eb-pane" style="display:flex;flex-direction:column;gap:10px">
       <div id="eb-obj" hidden style="display:flex;flex-direction:column;gap:10px">
         <label class="sz" for="osize"><span>Boyut</span><input type="range" id="osize" min="20" max="400" value="100"><b id="osize-v">100%</b></label>
         <div class="eb-row"><button class="chip" id="o-minus" type="button">− Küçült</button><button class="chip" id="o-plus" type="button">+ Büyüt</button><button class="chip del" id="o-del" type="button">Sil</button></div>
@@ -476,7 +500,8 @@ body:not([data-app="plan"]) #plan-view{display:none}
       </div>
       <label class="sz" for="gsize"><span>Tüm öğeler</span><input type="range" id="gsize" min="40" max="160" value="100"><b id="gsize-v">100%</b></label>
       <div class="eb-row" id="hidden-row" hidden><span class="t m">Silinenler</span><span id="hidden-list" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
-      <p class="hint" style="text-align:left;max-width:none">Dokun: seç · Sürükle: taşı · İki parmak ya da fare tekerleği: büyüt, küçült · Fotoğrafı sürükle: kadrajı kaydır</p>
+      <p class="hint" style="text-align:left;max-width:none">Dokun: seç · Sürükle: taşı · İki parmak ya da fare tekerleği: büyüt, küçült · Fotoğrafı sürükle: kadrajı kaydır (kutudaki fotoğraf da) · Kutuyu taşımak için çerçevesinden tut</p>
+      </div>
     </div>
     <p class="hint" id="hint"></p>
   </aside>
@@ -617,7 +642,8 @@ const FONTS = [
   { k: "baloncuk", n: "Baloncuk", css: "'Fredoka',sans-serif" },
   { k: "sikisik", n: "Sıkışık", css: "'Oswald',sans-serif" },
   { k: "elyazisi", n: "El yazısı", css: "'Caveat',cursive" },
-  { k: "portfolyo", n: "Portfolyo", css: "'Inter Tight',sans-serif" }
+  { k: "portfolyo", n: "Portfolyo", css: "'Inter Tight',sans-serif" },
+  { k: "zarif", n: "Zarif", css: "'Pinyon Script',cursive" }
 ];
 const FONT_BY = Object.fromEntries(FONTS.map(f => [f.k, f]));
 let STAGE_N = 0;
@@ -643,6 +669,61 @@ const P = {
    render(d, W, H, s) → HTML. W×H gerçek piksel; s = {t, b} story güvenli boşluğu.
    d.D(anahtar, konumCSS, içerik) sürüklenebilir bir öğe oluşturur.
    ===================================================================== */
+/* Odak modları: tek görsel ya da üst-alt iki görsel */
+const MOD_IC = {
+  ay: `<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>`,
+  uyku: `<rect x="2" y="11" width="20" height="6" rx="1.5"/><rect x="4" y="6.5" width="7" height="4" rx="1.6"/><rect x="13" y="6.5" width="7" height="4" rx="1.6"/><rect x="2" y="16" width="2.4" height="3.5"/><rect x="19.6" y="16" width="2.4" height="3.5"/>`,
+  yildiz: `<path d="M12 2.5l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 17.3l-6.1 3.4 1.5-6.7-5.1-4.6 6.8-.7z"/>`,
+  kulaklik: `<path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="2.5" y="13.5" width="5" height="8" rx="2"/><rect x="16.5" y="13.5" width="5" height="8" rx="2"/>`,
+  kalp: `<path d="M12 21s-8.5-5.4-8.5-11.3A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 3.1C20.5 15.6 12 21 12 21z"/>`,
+  is: `<path fill-rule="evenodd" d="M7 2h10a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 17 22H7a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 7 2zm5 6.5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM8 18.5h8a4 4 0 0 0-8 0z"/>`,
+  kep: `<path d="M12 4l11 5-11 5L1 9z"/><path d="M5.5 11.5v4.5c3.5 3 9.5 3 13 0v-4.5L12 14.5z"/><rect x="21" y="9" width="1.6" height="7" rx=".8"/>`,
+  kitap: `<path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/>`,
+  kahve: `<path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2"/>`,
+  spor: `<rect x="1.5" y="9" width="3" height="6" rx="1"/><rect x="4.5" y="6.5" width="3.5" height="11" rx="1"/><rect x="8" y="11" width="8" height="2"/><rect x="16" y="6.5" width="3.5" height="11" rx="1"/><rect x="19.5" y="9" width="3" height="6" rx="1"/>`,
+  araba: `<path d="M5 11l1.8-4.5A2 2 0 0 1 8.7 5h6.6a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.3-3.6H8.5z"/>`
+};
+function modTpl(two){
+  return {
+    id: two ? "modlar2" : "modlar", name: two ? "Odak modları · iki kare" : "Odak modları",
+    ...(two ? { photo: false, noAna: true, video: true, slots: () => [{ k: "s0", name: "Üst fotoğraf" }, { k: "s1", name: "Alt fotoğraf" }] } : {}),
+    fields: {
+      eyebrow: { label: "El yazısı başlık", hint: "Boş bırakılabilir", def: two ? "Pilates" : "" },
+      title: { label: "Büyük başlık", hint: "Boş bırakılabilir", def: two ? "PRENSES" : "" },
+      body: { label: "Modlar", hint: "Her satır bir mod: simge | ad | alt yazı. Açık olanın başına * koy. Simgeler: ay, uyku, yildiz, kulaklik, kalp, is, kep, kitap, kahve, spor, araba",
+        def: two ? "uyku | Uyku\n*yildiz | pilates | Açık\nkep | okul" : "ay | Rahatsız Etme | Tüm bildirimleri sustur\nuyku | Uyku\n*kulaklik | kendime vakit | Açık\nkalp | <3\nis | İş | işleri bitir", multi: 5 },
+      footer: { label: "Alt yazı", hint: "Boş bırakılabilir", def: two ? "@kendi.hesabin" : "" }
+    },
+    colors: { ac: ["Açık mod", "#f4f3f0"], bg: ["Diğer modlar", "#3b3a38"], fg: ["Başlık", "#ffffff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, PW = 500, PH = 108, GAP = 22;
+      const modes = lines(d.raw.body).slice(0, 6).map(l => {
+        const on = /^\*/.test(l), p = l.replace(/^\*\s*/, "").split("|").map(x => x.trim());
+        return p.length === 1 ? { on, ic: "", name: p[0], sub: "" } : { on, ic: p[0], name: p[1] || "", sub: p[2] || "" };
+      });
+      const n = modes.length, listH = n * PH + Math.max(0, n - 1) * GAP;
+      const hasHead = d.raw.eyebrow || d.raw.title, headTop = s.t + A * (two ? .07 : .06);
+      let top0 = (two ? H / 2 : s.t + A * .52) - listH / 2;
+      if (hasHead) top0 = Math.max(top0, headTop + 330);
+      top0 = Math.min(top0, H - s.b - listH - (d.raw.footer ? 90 : 30));
+      const icon = (k, col) => { const key = k.toLowerCase().replace(/ı/g, "i").replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o");
+        return MOD_IC[key] ? `<svg width="40" height="40" viewBox="0 0 24 24" fill="${col}" style="color:${col};flex:none">${MOD_IC[key]}</svg>` : `<span style="width:40px;text-align:center;font-size:34px;flex:none">${esc(k)}</span>`; };
+      const pill = m => { const fg = m.on ? "#1c1c1e" : "#ffffff", ic2 = m.on ? "#8e8e93" : "#ffffff";
+        return `<div style="width:${PW}px;height:${PH}px;border-radius:${PH / 2}px;background:${m.on ? d.ac + "f0" : d.bg + "b3"};display:flex;align-items:center;gap:20px;padding:0 36px;box-sizing:border-box;font-family:${SANS};color:${fg};box-shadow:0 6px 20px rgba(0,0,0,.12)">
+          ${m.ic ? icon(m.ic, ic2) : `<span style="width:40px;flex:none"></span>`}
+          <div style="flex:1;min-width:0;text-align:center;line-height:1.15"><div style="font-size:29px;font-weight:${m.on ? 600 : 500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.name)}</div>${m.sub ? `<div style="font-size:19px;opacity:.65;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.sub)}</div>` : ""}</div>
+          <span style="width:40px;flex:none;text-align:right;font-size:26px;letter-spacing:1px;color:${m.on ? "#8e8e93" : "rgba(255,255,255,.85)"}">•••</span></div>`; };
+      let out = two ? `<div style="position:absolute;left:0;right:0;top:0;height:${H / 2 + .5}px;overflow:hidden">${d.slot("s0")}</div>
+        <div style="position:absolute;left:0;right:0;top:${H / 2}px;bottom:0;overflow:hidden">${d.slot("s1")}</div>` : "";
+      if (hasHead) out += d.D("baslik", `left:0;right:0;top:${headTop}px;text-align:center`, `<div style="color:${d.fg};text-shadow:0 2px 14px rgba(0,0,0,.25)">
+          ${d.raw.eyebrow ? `<div style="font:400 190px/1 'Pinyon Script',cursive;margin-bottom:-40px">${d.eyebrow}</div>` : ""}
+          ${d.raw.title ? `<div style="font:500 128px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.01em">${d.title}</div>` : ""}</div>`);
+      modes.forEach((m, i) => { out += d.D("m" + i, `left:${(W - PW) / 2}px;top:${top0 + i * (PH + GAP)}px`, pill(m)); });
+      if (d.raw.footer) out += d.D("hesap", `left:0;right:0;top:${top0 + listH + 30}px;text-align:center`, `<span style="font:500 34px 'Cormorant Garamond',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:${d.fg};text-shadow:0 1px 8px rgba(0,0,0,.3)">${d.footer}</span>`);
+      return out;
+    }
+  };
+}
 const TEMPLATES = [
   {
     id: "liste", name: "Yapılacaklar",
@@ -957,29 +1038,47 @@ const TEMPLATES = [
   {
     id: "kamera", name: "Fotoğraf makinesi", photo: false, noAna: true,
     fields: {
-      eyebrow: { label: "Makine yazısı", def: "KAMERA" }
+      eyebrow: { label: "Makine yazısı", def: "Kamera" }
     },
-    colors: { bg: ["Gövde", "#d6d6d6"], ac: ["Süs", "#f2c53d"] },
+    colors: { bg: ["Gövde", "#86857f"], ac: ["Süs", "#f2c53d"] },
     slots: () => [{ k: "ust", name: "Üst arka plan" }, { k: "alt", name: "Alt fotoğraf" }],
     render: (d, W, H, s) => {
-      const h = Math.round(H / 2), u = Math.min(1, (h - s.t) / 520), cw = 760 * u, ch = 400 * u;
-      const top = Math.max(s.t + 20, s.t + (h - s.t) / 2 - ch / 2), left = (W - cw) / 2;
-      const circ = (x, y, r, bg, extra = "") => `<div style="position:absolute;left:${x}px;top:${y}px;width:${r}px;height:${r}px;border-radius:50%;background:${bg};${extra}"></div>`;
+      const h = Math.round(H / 2), A = H - s.t - s.b, CW = 640, CH = 880;
+      const u = Math.min(1, A * .74 / CH), cw = CW * u, ch = CH * u;
+      const top = s.t + (A - ch) / 2, left = (W - cw) / 2;
+      const circ = (x, y, r, bg, extra = "") => `<div style="position:absolute;left:${x - r / 2}px;top:${y - r / 2}px;width:${r}px;height:${r}px;border-radius:50%;background:${bg};${extra}"></div>`;
+      const btn = (x, y, r) => circ(x, y, r + 22, "linear-gradient(150deg,#a9a8a2,#6c6b66)", "box-shadow:inset 0 2px 3px rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.35)") +
+        circ(x, y, r, "radial-gradient(circle at 40% 35%,#e6e6e2,#9a9994 60%,#6e6d68)", "box-shadow:inset 0 -3px 5px rgba(0,0,0,.35)");
+      const holes = [[0, 0], [26, -10], [52, -20], [10, 26], [36, 16], [20, 52], [46, 42]].map(([x, y]) => circ(410 + x, 735 + y, 13, "#3b3a37", "box-shadow:inset 0 2px 2px rgba(0,0,0,.6)")).join("");
+      const grooves = [...Array(7)].map((_, i) => `<div style="position:absolute;left:8px;right:8px;top:${18 + i * 24}px;height:3px;background:rgba(0,0,0,.28);border-bottom:1px solid rgba(255,255,255,.25)"></div>`).join("");
+      const cam = `<div style="position:relative;width:${CW}px;height:${CH}px;transform:scale(${u});transform-origin:0 0">
+          <div style="position:absolute;right:-16px;top:620px;width:34px;height:150px;border-radius:12px;background:linear-gradient(90deg,#55544f,#b8b7b1 45%,#5b5a55)"></div>
+          <div style="position:absolute;inset:0;border-radius:44px;background:linear-gradient(160deg,#b4b3ad 0%,${d.bg} 30%,#5f5e59 100%);box-shadow:0 22px 50px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.4),inset 0 -4px 8px rgba(0,0,0,.35)"></div>
+          <div style="position:absolute;left:22px;top:22px;width:480px;height:540px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(0,0,0,.08));box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)"></div>
+          <div style="position:absolute;left:62px;top:62px;width:396px;height:472px;border-radius:8px;background:#2b2a27;padding:12px;box-sizing:border-box;box-shadow:0 0 0 6px rgba(0,0,0,.15),inset 0 2px 6px rgba(0,0,0,.6)">
+            <div style="position:relative;width:100%;height:100%;overflow:hidden;border-radius:3px">${d.slot("alt")}</div></div>
+          <div style="position:absolute;left:520px;top:60px;width:96px;height:300px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(0,0,0,.1));box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)"></div>
+          <div style="position:absolute;left:568px;top:210px;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font:700 40px Georgia,'Times New Roman',serif;color:#3a3935;letter-spacing:.02em">${d.eyebrow}</div>
+          <div style="position:absolute;left:512px;top:372px;width:112px;height:200px;border-radius:16px;background:linear-gradient(160deg,#a8a7a1,#6b6a65);box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 2px 3px rgba(0,0,0,.3)"></div>
+          ${circ(568, 448, 94, "radial-gradient(circle at 38% 32%,#5a5a58,#111 70%)", "box-shadow:0 0 0 6px #8d8c86,0 3px 6px rgba(0,0,0,.5)")}
+          ${circ(546, 530, 22, "#2f2e2b")}${circ(590, 530, 22, "#2f2e2b")}
+          <div style="position:absolute;left:22px;right:22px;top:584px;height:3px;background:rgba(0,0,0,.22);border-bottom:1px solid rgba(255,255,255,.25)"></div>
+          ${btn(105, 662, 62)}${btn(415, 662, 62)}${btn(95, 800, 50)}
+          ${circ(260, 745, 260, "radial-gradient(circle,#4b4a46 0 47%,#8c8b85 48% 49%,transparent 50%),conic-gradient(from 20deg,#d9d9d4,#7c7b76,#f0f0ec,#85847f,#d9d9d4,#7c7b76,#f0f0ec,#85847f,#d9d9d4)", "box-shadow:0 0 0 12px #75746f,0 3px 8px rgba(0,0,0,.4)")}
+          ${circ(260, 745, 92, "radial-gradient(circle at 40% 35%,#d6d5d0,#8e8d88 70%)", "box-shadow:0 0 0 6px #5b5a56")}
+          ${[[260, 640], [260, 850], [155, 745], [365, 745]].map(([x, y]) => circ(x, y, 9, "#2f2e2b")).join("")}
+          ${holes}
+          <div style="position:absolute;left:520px;top:612px;width:82px;height:200px;border-radius:14px;background:linear-gradient(90deg,#8e8d87,#cfcec9 50%,#8a8984);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)">${grooves}</div>
+          ${circ(492, 640, 14, "#3d6fb0")}${circ(492, 700, 14, "#b23a3a")}${circ(492, 770, 18, "#b23a3a")}
+          <div style="position:absolute;left:390px;top:812px;width:200px;height:68px;border-radius:100px 100px 0 0;background:rgba(0,0,0,.12)"></div>
+        </div>`;
       return `<div style="position:absolute;left:0;right:0;top:0;height:${h}px;overflow:hidden">${d.slot("ust")}</div>
         <div style="position:absolute;left:0;right:0;top:${h}px;bottom:0;overflow:hidden">${d.slot("alt")}</div>` +
-        d.D("kamera", `left:${left}px;top:${top}px`, `<div style="position:relative;width:760px;height:400px;transform:scale(${u});transform-origin:0 0;border-radius:46px;background:linear-gradient(160deg,#f6f6f6,${d.bg} 45%,#a8a8a8);box-shadow:0 18px 40px rgba(0,0,0,.35)">
-          <div style="position:absolute;left:44px;top:66px;width:430px;height:286px;border-radius:18px;background:#2a2a2a;padding:14px"><div style="position:relative;width:100%;height:100%;overflow:hidden;border-radius:6px">${d.slot("alt")}</div></div>
-          <div style="position:absolute;left:44px;top:360px;width:430px;text-align:center;font:600 18px ${SANS};letter-spacing:.24em;color:#555">${d.eyebrow}</div>
-          ${circ(220, 14, 44, "radial-gradient(circle at 40% 40%,#666,#111)", "box-shadow:0 0 0 5px #cfcfcf")}
-          <div style="position:absolute;left:560px;top:-10px;width:90px;height:22px;border-radius:8px;background:#c4c4c4"></div>
-          ${circ(560, 70, 34, "#bdbdbd", "box-shadow:inset 0 0 0 3px #a5a5a5")}${circ(640, 70, 34, "#bdbdbd", "box-shadow:inset 0 0 0 3px #a5a5a5")}
-          ${circ(530, 140, 170, "radial-gradient(circle,#f0f0f0 0 28%,#b9b9b9 29% 33%,#e4e4e4 34%)", "box-shadow:inset 0 0 0 3px #b0b0b0")}
-          ${circ(560, 330, 40, "#c2c2c2", "box-shadow:inset 0 0 0 3px #a5a5a5")}
-        </div>`) +
-        d.D("yildiz", `left:${left + 610 * u}px;top:${top + 40 * u}px`, `<span style="font:400 ${90 * u}px/1 ${SANS};color:${d.ac};text-shadow:0 2px 6px rgba(0,0,0,.25)">✦</span>`) +
-        d.D("kiraz", `left:${left + 660 * u}px;top:${top + 300 * u}px`, `<div style="position:relative;width:${110 * u}px;height:${110 * u}px">
+        d.D("kamera", `left:${left}px;top:${top}px`, `<div style="width:${cw}px;height:${ch}px">${cam}</div>`) +
+        d.D("yildiz", `left:${left + cw - 40 * u}px;top:${top - 50 * u}px`, `<span style="font:400 ${100 * u}px/1 ${SANS};color:${d.ac};text-shadow:0 2px 6px rgba(0,0,0,.25)">✦</span>`) +
+        d.D("kiraz", `left:${left - 70 * u}px;top:${top + ch - 120 * u}px`, `<div style="position:relative;width:${110 * u}px;height:${110 * u}px">
           <svg style="position:absolute;left:0;top:0" width="${110 * u}" height="${70 * u}" viewBox="0 0 110 70"><path d="M30 64 C40 30 60 12 80 6 M80 64 C78 36 80 20 80 6" stroke="#5a7d2a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-          ${circ(8 * u, 54 * u, 46 * u, "radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)")}${circ(56 * u, 56 * u, 46 * u, "radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)")}</div>`);
+          <div style="position:absolute;left:${8 * u}px;top:${54 * u}px;width:${46 * u}px;height:${46 * u}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)"></div><div style="position:absolute;left:${56 * u}px;top:${56 * u}px;width:${46 * u}px;height:${46 * u}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)"></div></div>`);
     }
   }
 ,
@@ -1113,6 +1212,127 @@ const TEMPLATES = [
               <span style="width:64px;height:64px;border-radius:50%;background:${d.ac};display:flex;align-items:center;justify-content:center">${ic("M12 19V5M5 12l7-7 7 7", "#fff", 38, false, 2.8)}</span></div>
           </div></div>`) + kb;
     }
+  },
+  {
+    id: "vizor", name: "Kamera ızgarası",
+    fields: {
+      title: { label: "Yakınlaştırma", hint: "× olan seçili görünür", def: ".5 1× 2 4 8" }
+    },
+    colors: { ac: ["Odak", "#ffd60a"], fg: ["Izgara ve simgeler", "#ffffff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, u = Math.min(1, A / 1500) * .92 + .08;
+      const px = v => Math.round(v * u);
+      const sh = px(190), shTop = H - s.b - sh - px(60), zTop = shTop - px(150), zs = px(104);
+      let grid = "";
+      [1, 2].forEach(i => {
+        grid += `<div style="position:absolute;top:0;bottom:0;left:${W * i / 3 - 1}px;width:2px;background:${d.fg};opacity:.55"></div>`;
+        grid += `<div style="position:absolute;left:0;right:0;top:${H * i / 3 - 1}px;height:2px;background:${d.fg};opacity:.55"></div>`;
+      });
+      const sv = (p, sz = 58) => `<svg width="${px(sz)}" height="${px(sz)}" viewBox="0 0 24 24" fill="none" stroke="${d.fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+      const badge = `<span style="position:absolute;right:-6px;bottom:-4px;width:${px(26)}px;height:${px(26)}px;border-radius:50%;background:${d.fg};color:#222;font:700 ${px(18)}px/${px(26)}px ${SANS};text-align:center">A</span>`;
+      const icons = `<div style="display:flex;gap:${px(46)}px;align-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))">
+          <span style="position:relative;display:inline-flex">${sv(`<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="${d.fg}" stroke="none"/>`)}${badge}</span>
+          <span style="position:relative;display:inline-flex">${sv(`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>`)}${badge}</span>
+          <span style="display:inline-flex">${sv([5, 12, 19].map(x => [9, 15].map(y => `<circle cx="${x}" cy="${y}" r="1.9" fill="${d.fg}" stroke="none"/>`).join("")).join(""))}</span></div>`;
+      const fq = px(190), br = px(4), tk = px(18);
+      const focus = `<div style="position:relative;width:${fq + px(80)}px;height:${px(380)}px">
+          <div style="position:absolute;left:0;top:${px(95)}px;width:${fq}px;height:${fq}px;border:${br}px solid ${d.ac};box-sizing:border-box">
+            <i style="position:absolute;left:50%;top:0;width:${br}px;height:${tk}px;background:${d.ac}"></i><i style="position:absolute;left:50%;bottom:0;width:${br}px;height:${tk}px;background:${d.ac}"></i>
+            <i style="position:absolute;top:50%;left:0;height:${br}px;width:${tk}px;background:${d.ac}"></i><i style="position:absolute;top:50%;right:0;height:${br}px;width:${tk}px;background:${d.ac}"></i></div>
+          <div style="position:absolute;left:${fq + px(38)}px;top:0;bottom:0;width:${px(3)}px;background:${d.ac}"></div>
+          <div style="position:absolute;left:${fq + px(16)}px;top:${px(160)}px;width:${px(48)}px;height:${px(48)}px;background:transparent;display:flex;align-items:center;justify-content:center">
+            <svg width="${px(48)}" height="${px(48)}" viewBox="0 0 24 24" stroke="${d.ac}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.6" fill="${d.ac}"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="12" y1="2" x2="12" y2="4.2" transform="rotate(${a} 12 12)"/>`).join("")}</svg></div></div>`;
+      const zv = d.raw.title.split(/\s+/).filter(Boolean).slice(0, 6);
+      const zoom = `<div style="display:flex;gap:${px(36)}px;align-items:center;font-family:${SANS}">${zv.map(z => /[×x]$/.test(z)
+          ? `<span style="width:${zs}px;height:${zs}px;border-radius:50%;background:rgba(70,70,70,.72);color:${d.ac};display:inline-flex;align-items:center;justify-content:center;font:500 ${px(36)}px ${SANS}">${esc(z.replace(/x$/, "×"))}</span>`
+          : `<span style="min-width:${px(50)}px;text-align:center;color:${d.fg};font:500 ${px(36)}px ${SANS};text-shadow:0 1px 4px rgba(0,0,0,.4)">${esc(z)}</span>`).join("")}</div>`;
+      const fbtn = `<span style="width:${zs}px;height:${zs}px;border-radius:50%;background:rgba(70,70,70,.72);display:inline-flex;align-items:center;justify-content:center;color:${d.fg};font:italic 400 ${px(54)}px Georgia,serif">ƒ</span>`;
+      const shutter = `<div style="width:${sh}px;height:${sh}px;border-radius:50%;background:rgba(90,90,90,.55);display:flex;align-items:center;justify-content:center"><div style="width:${sh - px(30)}px;height:${sh - px(30)}px;border-radius:50%;background:#fff"></div></div>`;
+      const zw = zv.length * px(86) + (zv.length - 1) * px(36);
+      return `<div style="position:absolute;inset:0;pointer-events:none">${grid}</div>` +
+        d.D("ustikon", `right:${px(40)}px;top:${s.t + px(30)}px`, icons) +
+        d.D("odak", `left:${Math.round(W * .555)}px;top:${s.t + A * .36}px`, focus) +
+        d.D("fdugme", `left:${px(60)}px;top:${zTop}px`, fbtn) +
+        d.D("zoom", `left:${Math.round((W - zw) / 2 + px(70))}px;top:${zTop}px;height:${zs}px;display:flex;align-items:center`, zoom) +
+        d.D("deklansor", `left:${(W - sh) / 2}px;top:${shTop}px`, shutter);
+    }
+  },
+  modTpl(false),
+  modTpl(true),
+  {
+    id: "gunsec", name: "Günler listesi",
+    fields: {
+      eyebrow: { label: "Kavisli yazı", def: "GÜNAYDIN" },
+      title: { label: "Büyük yazı", def: "BUGÜN" },
+      body: { label: "Günler", hint: "Her satır bir gün, açık olanın başına * koy", def: "Pazartesi\nSalı\n*Çarşamba\nPerşembe\nCuma\nCumartesi\nPazar", multi: 7 }
+    },
+    colors: { ac: ["Açık düğme", "#4cd964"], fg: ["Yazılar", "#ffffff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, days = lines(d.raw.body).slice(0, 8), n = Math.max(1, days.length);
+      const headTop = s.t + A * .03, rowH = Math.round(Math.min(118, (A * .66) / n)), listTop = headTop + Math.min(300, A * .2);
+      const fs = Math.round(rowH * .4), L = 515, R = 975, tfs = Math.round(Math.min(128, 440 / (Math.max(1, [...(d.raw.title || "")].length) * .9)));
+      const arc = [...(d.raw.eyebrow || "")], r = 135, cx = 135, cy = 170, step = Math.min(24, 120 / Math.max(1, arc.length - 1));
+      const letters = arc.map((ch, i) => { const a = (180 + i * step) * Math.PI / 180;
+        return `<span style="position:absolute;left:${cx + r * Math.cos(a)}px;top:${cy + r * Math.sin(a)}px;transform:translate(-50%,-50%) rotate(${180 + i * step + 90}deg);font:400 40px 'Montserrat',sans-serif">${esc(ch)}</span>`; }).join("");
+      const head = `<div style="position:relative;width:${W - L + 10}px;height:260px;color:${d.fg}">
+          <div style="position:absolute;left:0;top:0;width:280px;height:260px">${letters}</div>
+          <div style="position:absolute;left:105px;top:${70 + (128 - tfs) * .8}px;font:400 ${tfs}px/1 'Montserrat',sans-serif;letter-spacing:-.01em;white-space:nowrap">${d.title}</div>
+          <div style="position:absolute;left:110px;right:0;top:218px;height:4px;background:${d.fg};opacity:.85"></div></div>`;
+      const tog = on => `<span style="position:relative;width:78px;height:46px;border-radius:23px;flex:none;background:${on ? d.ac : "rgba(255,255,255,.28)"}"><span style="position:absolute;top:5px;${on ? "right:5px" : "left:5px"};width:36px;height:36px;border-radius:50%;background:${on ? "#fff" : "rgba(255,255,255,.55)"};box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span>`;
+      const list = `<div style="width:${R - L}px;font-family:'Montserrat',sans-serif">${days.map((x, i) => { const on = /^\*/.test(x), t = esc(x.replace(/^\*\s*/, ""));
+          return `<div style="height:${rowH}px;display:flex;align-items:center;justify-content:space-between;${i < n - 1 ? "border-bottom:2px solid rgba(0,0,0,.35)" : ""}"><span style="font-size:${fs}px;font-weight:${on ? 400 : 300};color:${d.fg};opacity:${on ? 1 : .55}">${t}</span>${tog(on)}</div>`; }).join("")}</div>`;
+      return d.D("baslik", `left:${L - 10}px;top:${headTop}px`, head) + d.D("gunler", `left:${L}px;top:${listTop}px`, list);
+    }
+  },
+  {
+    id: "tepki", name: "Tepki çubuğu", photo: false, noAna: true,
+    fields: {
+      eyebrow: { label: "Başlık", def: "kahvaltı modu" },
+      body: { label: "Emojiler", hint: "Boşlukla ayır", def: "💛 🍵 🌤️ ✨ 🗻 🥪" },
+      title: { label: "Çubuktaki yazı", def: "Süper tepki için dokun ve basılı tut" },
+      footer: { label: "Menü", hint: "saat | 1. satır | 2. satır", def: "13:57 | Yanıtla | İlet" }
+    },
+    colors: { bg: ["Zemin", "#f1f0ee"], fg: ["Başlık", "#b08a4e"] },
+    slots: () => [{ k: "c0", name: "Öndeki fotoğraf" }, { k: "c1", name: "Ortadaki fotoğraf" }, { k: "c2", name: "Arkadaki fotoğraf" }],
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, u = Math.min(1, A / 1780), px = v => Math.round(v * u), y0 = s.t + px(40);
+      const em = d.raw.body.split(/\s+/).filter(Boolean).slice(0, 7);
+      const pill = `<div style="width:${px(1022)}px;height:${px(200)}px;border-radius:${px(100)}px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.08);font-family:${SANS};text-align:center;box-sizing:border-box;padding-top:${px(22)}px">
+          <div style="font-size:${px(31)}px;color:#6b6b6b">${d.title}</div>
+          <div style="display:flex;justify-content:space-around;align-items:center;padding:${px(14)}px ${px(30)}px 0">${em.map(e => `<span style="font-size:${px(72)}px;line-height:1">${esc(e)}</span>`).join("")}<span style="font:200 ${px(90)}px/1 ${SANS};color:#7a7a7a">+</span></div></div>`;
+      const card = (k, x, y, rot, z) => `<div style="position:absolute;left:${px(x)}px;top:${px(y)}px;width:${px(430)}px;height:${px(600)}px;border-radius:${px(34)}px;overflow:hidden;transform:rotate(${rot}deg);z-index:${z};box-shadow:0 10px 30px rgba(0,0,0,.18)">${d.slot(k)}</div>`;
+      const stack = `<div style="position:relative;width:${px(660)}px;height:${px(720)}px">${card("c2", 110, 0, 5, 1)}${card("c1", 0, 70, -4, 2)}${card("c0", 160, 80, 1.5, 3)}</div>`;
+      const [tm = "", r1 = "", r2 = ""] = d.raw.footer.split("|").map(x => esc(x.trim()));
+      const row = (t, ic) => `<div style="display:flex;justify-content:space-between;align-items:center;height:${px(120)}px;padding:0 ${px(40)}px;border-top:2px solid #e6e6e8;font-size:${px(40)}px;color:#111">${t}${ic}</div>`;
+      const ico = p => `<svg width="${px(54)}" height="${px(54)}" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+      const menu = `<div style="width:${px(454)}px;background:#f7f7f8;border-radius:${px(34)}px;overflow:hidden;font-family:${SANS};box-shadow:0 8px 30px rgba(0,0,0,.08)">
+          <div style="height:${px(96)}px;display:flex;align-items:center;padding:0 ${px(40)}px;font-size:${px(34)}px;font-weight:600;color:#6b6b6b">${tm}</div>
+          ${r1 ? row(r1, ico("M9 14 4 9l5-5M4 9h11a5 5 0 0 1 5 5v5")) : ""}${r2 ? row(r2, ico("M22 2 11 13M22 2l-7 20-4-9-9-4z")) : ""}</div>`;
+      return `<div style="position:absolute;inset:0;background:radial-gradient(circle at 72% 18%,#e7dfc6 0,rgba(231,223,198,0) 38%),radial-gradient(circle at 18% 72%,#dcdcd8 0,rgba(220,220,216,0) 45%),${d.bg}"></div>` +
+        d.D("baslik", `left:0;right:0;top:${y0 + px(120)}px;text-align:center`, `<span style="font:500 ${px(76)}px 'Cormorant Garamond',Georgia,serif;color:${d.fg}">${d.eyebrow}</span>`) +
+        d.D("cubuk", `left:${(W - px(1022)) / 2}px;top:${y0 + px(300)}px`, pill) +
+        d.D("kartlar", `left:${W - px(660) - px(40)}px;top:${y0 + px(560)}px`, stack) +
+        d.D("menu", `left:${W - px(454) - px(30)}px;top:${y0 + px(1300)}px`, menu);
+    }
+  },
+  {
+    id: "alarm", name: "Alarm",
+    fields: {
+      eyebrow: { label: "Üst yazı", def: "Günaydın, insta! 💖" },
+      title: { label: "Saat", def: "06:50" },
+      body: { label: "Alarm yazısı", def: "Alarm, hafta içi" },
+      footer: { label: "Alt not", hint: "Boş bırakılabilir", def: "aç karnına su ✅" }
+    },
+    colors: { bg: ["Kart", "#000000"], ac: ["Düğme", "#34c759"], fg: ["Yazılar", "#ffffff"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, top = s.t + (s.t > 100 ? 0 : A * .1);
+      const card = `<div style="width:628px;height:147px;border-radius:22px;background:${d.bg};display:flex;align-items:center;justify-content:space-between;padding:0 30px;box-sizing:border-box;font-family:${SANS};color:#fff">
+          <div><div style="font:300 92px/1 ${SANS};letter-spacing:-.01em">${d.title}</div><div style="font-size:22px;margin-top:6px;opacity:.9">${d.body}</div></div>
+          <span style="position:relative;width:82px;height:50px;border-radius:25px;background:${d.ac};flex:none"><span style="position:absolute;right:5px;top:5px;width:40px;height:40px;border-radius:50%;background:#fff"></span></span></div>`;
+      return (d.raw.eyebrow ? d.D("ust", `left:0;right:0;top:${top}px;text-align:center`, `<span style="font:700 34px ${SANS};color:${d.fg};text-shadow:0 1px 6px rgba(0,0,0,.25)">${d.eyebrow}</span>`) : "") +
+        d.D("alarmkart", `left:${(W - 628) / 2}px;top:${top + 58}px`, card) +
+        (d.raw.footer ? d.D("not", `left:0;right:0;top:${top + 330}px;text-align:center`, `<span style="font:500 36px 'Cormorant Garamond',Georgia,serif;color:${d.fg};text-shadow:0 1px 6px rgba(0,0,0,.3)">${d.footer}</span>`) : "");
+    }
   }
 
 ];
@@ -1138,6 +1358,7 @@ function T(id = state.tpl){
   }
   const t = state.t[id];
   if (!t.media) t.media = {};
+  if (id === "kamera" && t.bg === "#d6d6d6"){ t.bg = "#86857f"; ["post", "story"].forEach(m => { if (t.off && t.off[m]) delete t.off[m].kamera; }); }
   if (!t.off) t.off = { post: {}, story: {} };
   ["post", "story"].forEach(m => { if (!t.off[m]) t.off[m] = {}; });
   Object.entries(tplById(id).colors).forEach(([k, v]) => { if (t[k] == null) t[k] = v[1]; });
@@ -1148,11 +1369,12 @@ const LABELS = { kart: "Liste kartı", not: "Not", konum: "Konum etiketi", etike
   foto: "Polaroid", yazi: "Kısa yazı", balon: "Mesaj balonu", pencere: "Pencere", ust: "Üst etiket", secim: "Seçili yazı", dusunce: "Düşünce balonu",
   sayac: "Sayaç", balon1: "Üst balon", balon2: "Alt balon", calar: "Müzik çalar", soz: "Şarkı sözü kartı", renk: "Renk kartları",
   kamera: "Fotoğraf makinesi", yildiz: "Yıldız", kiraz: "Kiraz",
-  sus: "Ortadaki süs", ustyazi: "Üst yazı", takvimkart: "Takvim kartı", panel: "Seçim paneli", mesajlar: "Gelen mesajlar", yazma: "Mesaj kutusu" };
+  sus: "Ortadaki süs", ustyazi: "Üst yazı", takvimkart: "Takvim kartı", panel: "Seçim paneli", mesajlar: "Gelen mesajlar", yazma: "Mesaj kutusu", gunler: "Gün listesi", cubuk: "Tepki çubuğu", kartlar: "Fotoğraf destesi", menu: "Menü", alarmkart: "Alarm kartı",
+  ustikon: "Üst simgeler", odak: "Odak karesi", fdugme: "ƒ düğmesi", deklansor: "Deklanşör" };
 function labelOf(k){
   if (LABELS[k]) return LABELS[k];
-  const m = /^([kbed])(\d+)$/.exec(k);
-  if (m) return ({ k: "Kelime ", b: "Baloncuk ", e: "Saat etiketi ", d: "Renk damlası " })[m[1]] + (+m[2] + 1);
+  const m = /^([kbedm])(\d+)$/.exec(k);
+  if (m) return ({ k: "Kelime ", b: "Baloncuk ", e: "Saat etiketi ", d: "Renk damlası ", m: "Mod " })[m[1]] + (+m[2] + 1);
   return k;
 }
 function slotName(k){
@@ -1321,7 +1543,9 @@ function gDown(e){
   try { media.setPointerCapture(e.pointerId); } catch (_){}
   G.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (G.pts.size === 1){
-    const dEl = e.target.closest("[data-drag]"), sEl = !dEl && e.target.closest("[data-slot]");
+    /* Öğenin içindeki fotoğrafa dokunulduysa önce fotoğraf (kadraj) gelir; öğe kenarından taşınır */
+    const sIn = e.target.closest("[data-slot]"), dIn = e.target.closest("[data-drag]");
+    const dEl = dIn && !(sIn && dIn.contains(sIn)) ? dIn : null, sEl = !dEl && sIn;
     G.moved = false; G.pushed = false; G.pinch = false; G.sx = e.clientX; G.sy = e.clientY;
     if (dEl){
       const o = T().off[state.mode][dEl.dataset.drag] || {};
@@ -1336,6 +1560,7 @@ function gDown(e){
       if (state.sel){ state.sel = null; markSel(media); updateEditBar(); }
       return;
     }
+    if (EBT !== "sec") setEbTab("sec");
     e.preventDefault(); markSel(media); updateEditBar();
   } else if (G.pts.size === 2 && G.kind){
     G.pinch = true; G.d0 = gDist(); G.ps = G.s; G.pz = G.z;
@@ -1507,6 +1732,7 @@ function renderFields(){
   });
   if (tp.pick){ const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Renkleri fotoğraftan al"; b.onclick = () => pickColors(tp); cBox.appendChild(b); }
   renderSlotsUI();
+  if (window.EBT && EBT !== "sec" && document.body.dataset.view === "preview") renderMirror();
 }
 /* Fotoğrafın ilgili noktasından ortalama rengi al */
 async function pickColors(tp){
@@ -1676,10 +1902,53 @@ document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.
 document.querySelectorAll("[data-ratio]").forEach(b => b.onclick = () => { state.ratio = b.dataset.ratio; syncInputs(); renderThumbs(); render(); });
 $("reset-pos").onclick = () => { pushHistory(); T().off[state.mode] = {}; T().gs = 1; state.sel = null; render(); thumbsSoon(); };
 
+/* Önizle panelinde yazılar ve renkler (Düzenle'deki alanların aynısı) */
+var EBT = "sec";
+function setEbTab(t){ EBT = t;
+  document.querySelectorAll("#eb-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ebt === t)));
+  const mob = document.body.dataset.view === "preview" && matchMedia("(max-width:760px)").matches;
+  $("eb-sec").hidden = mob && t !== "sec"; $("eb-yazi").hidden = !mob || t !== "yazi"; $("eb-renk").hidden = !mob || t !== "renk";
+  if (mob && t !== "sec") renderMirror(); }
+document.querySelectorAll("#eb-tabs button").forEach(b => b.onclick = () => setEbTab(b.dataset.ebt));
+function renderMirror(){
+  const tp = tplById(state.tpl), td = T(), yb = $("eb-yazi"), rb = $("eb-renk");
+  yb.innerHTML = ""; rb.innerHTML = "";
+  Object.keys(tp.fields).forEach(k => {
+    const f = tp.fields[k], lab = document.createElement("label"); lab.className = "f";
+    lab.innerHTML = `${f.label}${f.hint ? ` <small>${f.hint}</small>` : ""}` + (f.multi ? `<textarea rows="${Math.min(f.multi, 4)}"></textarea>` : `<input type="text">`);
+    yb.appendChild(lab);
+    const inp = lab.querySelector("input,textarea"); inp.value = td[k];
+    inp.addEventListener("focus", () => { if (state.sel){ state.sel = null; markSel($("media")); } });
+    inp.addEventListener("input", () => { td[k] = inp.value; const m = $("f-" + k); if (m) m.value = inp.value; render(); thumbsSoon(); });
+  });
+  if (!Object.keys(tp.fields).length) yb.innerHTML = '<span class="sub-label">Bu şablonda yazı alanı yok</span>';
+  Object.entries(tp.colors).forEach(([k, [label]]) => {
+    const lab = document.createElement("label"); lab.className = "color";
+    lab.innerHTML = `<input type="color"> ${label}`; rb.appendChild(lab);
+    const inp = lab.querySelector("input"); inp.value = td[k];
+    inp.addEventListener("input", () => { td[k] = inp.value; const m = $("c-" + k); if (m) m.value = inp.value; render(); thumbsSoon(); });
+  });
+  if (tp.pick){ const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Renkleri fotoğraftan al"; b.onclick = () => pickColors(tp).then(renderMirror); rb.appendChild(b); }
+}
+/* Telefonda önizlemeyi panelin üstüne sığdır */
+function fitPhone(){
+  const ph = document.querySelector(".phone");
+  if (!(document.body.dataset.view === "preview" && matchMedia("(max-width:760px)").matches)){ ph.style.removeProperty("--phw"); return false; }
+  const mob = document.querySelector(".mob"); document.body.style.setProperty("--mobh", mob.offsetHeight + "px");
+  const top = ph.getBoundingClientRect().top + window.scrollY, eb = $("edit-bar").offsetHeight;
+  const avail = window.innerHeight - mob.offsetHeight - eb - top - 12, w = ph.offsetWidth, h = ph.offsetHeight;
+  if (!w || !h) return false;
+  const nw = Math.round(clamp(w * avail / h, 170, Math.min(360, window.innerWidth - 32)));
+  if (Math.abs(nw - w) < 3) return false;
+  ph.style.setProperty("--phw", nw + "px"); return true;
+}
+let fitting = false; const render0 = render;
+render = function(){ render0(); if (!fitting){ fitting = true; try { if (fitPhone()) render0(); } finally { fitting = false; } } };
+
 /* Telefonda Düzenle / Önizle geçişi */
 function setView(v){ if (v === "plan"){ setApp("plan"); return; } if (document.body.dataset.app === "plan") setApp("masa"); document.body.dataset.view = v;
   document.querySelectorAll(".mob button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
-  window.scrollTo(0, 0); if (v === "preview") render(); }
+  window.scrollTo(0, 0); setEbTab(EBT); if (v === "preview"){ render(); if (fitPhone()) render(); } else fitPhone(); }
 document.querySelectorAll(".mob button").forEach(b => b.onclick = () => setView(b.dataset.v));
 document.body.dataset.view = "edit";
 
@@ -2077,7 +2346,7 @@ $("to-plan").onclick = async () => {
 
 /* Plana ekle penceresi: gün, saat, biçim ve tema seç */
 const TPL_PILLAR = { liste: "surec", kelimeler: "yasam", kapak: "mimari", polaroid: "topluluk", takvim: "yasam", mesaj: "yasam", album: "yasam", etiket: "yasam",
-  secim: "gorus", notlar: "gorus", uyari: "gorus", baloncuk: "yasam", saatler: "yasam", muzik: "yasam", gunler: "yasam", kamera: "yasam" };
+  secim: "gorus", notlar: "gorus", uyari: "gorus", baloncuk: "yasam", saatler: "yasam", muzik: "yasam", gunler: "yasam", kamera: "yasam", vizor: "yasam", modlar: "yasam", modlar2: "yasam", gunsec: "yasam", tepki: "yasam", alarm: "yasam" };
 const PA = { thumb: null, date: null };
 function openAddDialog(thumb){
   PA.thumb = thumb;
@@ -2135,8 +2404,9 @@ $("sheet-scrim").onclick = () => closeSheet();
 
 syncInputs(); renderFields(); renderThumbs(); render();
 initCloud();
-let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { render(); renderThumbs(); }, 120); });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { fitPhone(); render(); if (fitPhone()) render(); renderThumbs(); }, 120); });
 if (document.fonts) document.fonts.ready.then(() => { render(); renderThumbs(); });
 </script>
+<script>if ("serviceWorker" in navigator && /github.io$|^localhost$/.test(location.hostname) && location.port !== "5178") navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
 </html>
