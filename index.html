@@ -381,7 +381,7 @@ body:not([data-app="plan"]) #plan-view{display:none}
 <section class="hero grid">
   <h1>Paylaşım Masası<i>.</i></h1>
   <p class="sub">Gönderini ve story'ni paylaşmadan önce akışta nasıl duracağını gör.</p>
-  <p class="meta">16 şablon · Gönderi 1080×1350 · Story 1080×1920</p>
+  <p class="meta">21 şablon · Gönderi 1080×1350 · Story 1080×1920</p>
 </section>
 
 <div class="work grid">
@@ -982,6 +982,138 @@ const TEMPLATES = [
           ${circ(8 * u, 54 * u, 46 * u, "radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)")}${circ(56 * u, 56 * u, 46 * u, "radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)")}</div>`);
     }
   }
+,
+  {
+    id: "damla", name: "Renk damlası", photo: false, noAna: true,
+    fields: {
+      body: { label: "Ortadaki süs", hint: "Emoji ya da kısa yazı, boş bırakılabilir", def: "☁️💙✨" }
+    },
+    colors: { c1: ["Sol damla", "#b08a3e"], c2: ["Sağ damla", "#5d6a87"] },
+    pick: [{ slot: "s0", key: "c1", fx: .5, fy: .5 }, { slot: "s1", key: "c2", fx: .5, fy: .62 }],
+    slots: () => [{ k: "s0", name: "Sol fotoğraf" }, { k: "s1", name: "Sağ fotoğraf" }],
+    render: (d, W, H, s) => {
+      const h = W / 2, A = H - s.t - s.b;
+      const drop = c => `<div style="position:relative;width:170px;height:250px">
+          <div style="position:absolute;left:5px;top:0;width:160px;height:160px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${c};border:9px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div>
+          <div style="position:absolute;left:63px;top:200px;width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.85);box-sizing:border-box;box-shadow:0 0 6px rgba(0,0,0,.25)"></div></div>`;
+      return `<div style="position:absolute;left:0;top:0;bottom:0;width:${h}px;overflow:hidden">${d.slot("s0")}</div>
+        <div style="position:absolute;left:${h}px;top:0;bottom:0;right:0;overflow:hidden">${d.slot("s1")}</div>` +
+        d.D("d0", `left:${h / 2 - 85}px;top:${s.t + A * .32}px`, drop(d.raw.c1 || "#b08a3e")) +
+        d.D("d1", `left:${h + h / 2 - 85}px;top:${s.t + A * .58}px`, drop(d.raw.c2 || "#5d6a87")) +
+        (d.raw.body ? d.D("sus", `left:0;right:0;top:${s.t + A * .5 - 30}px;text-align:center`, `<span style="font:400 54px/1 ${SANS};color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.3)">${d.body}</span>`) : "");
+    }
+  },
+  {
+    id: "takvimkart", name: "Takvim kartı", photo: false, noAna: true, video: true,
+    fields: {
+      eyebrow: { label: "Üst yazı", def: "bugünün planı:" },
+      title: { label: "Etkinlik", def: "AMSTERDAM'A TAŞINIYORUM!!!" },
+      footer: { label: "Tarih", hint: "GG.AA.YYYY", def: "01.09.2026" }
+    },
+    colors: { ac: ["Vurgu", "#e8453c"], bg: ["Etkinlik zemini", "#d6ecf8"], fg: ["Etkinlik yazısı", "#1f6fa3"] },
+    slots: () => [{ k: "s0", name: "Üst fotoğraf" }, { k: "s1", name: "Alt fotoğraf" }],
+    render: (d, W, H, s) => {
+      const h = H / 2, m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec((d.raw.footer || "").trim());
+      const dt = m ? new Date(+m[3], +m[2] - 1, +m[1]) : new Date();
+      const mon = new Date(dt); mon.setDate(dt.getDate() - (dt.getDay() + 6) % 7);
+      const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+      const letters = ["P", "S", "Ç", "P", "C", "C", "P"];
+      const days = [...Array(7)].map((_, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i); return x; });
+      const icon = p => `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="${d.ac}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+      const card = `<div style="width:780px;background:#fff;border-radius:34px;overflow:hidden;font-family:${SANS};color:#1c1c1e;box-shadow:0 14px 40px rgba(0,0,0,.22)">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:30px 36px 10px">
+            <span style="color:${d.ac};font-size:38px;font-weight:500">‹ ${AYLAR[dt.getMonth()]}</span>
+            <span style="display:flex;gap:40px">${icon("M4 6h16M4 12h16M4 18h16M8 6v12")}${icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5")}${icon("M12 5v14M5 12h14")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:4px 20px 20px;row-gap:10px">
+            ${letters.map(l => `<span style="font-size:22px;color:#8e8e93;font-weight:500">${l}</span>`).join("")}
+            ${days.map(x => { const on = x.getDate() === dt.getDate() && x.getMonth() === dt.getMonth();
+              return `<span style="display:flex;justify-content:center"><span style="width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;${on ? `background:${d.ac};color:#fff;font-weight:600` : (x.getMonth() !== dt.getMonth() ? "color:#aeaeb2" : "")}">${x.getDate()}</span></span>`; }).join("")}
+          </div>
+          <div style="border-top:2px solid #ececf0;padding:22px 36px 30px">
+            <div style="text-align:center;font-size:32px;font-weight:600;margin-bottom:22px">${GUNLER[(dt.getDay() + 6) % 7]} — ${dt.getDate()} ${AYLAR[dt.getMonth()]} ${dt.getFullYear()}</div>
+            <div style="display:flex;align-items:center;gap:20px"><span style="font-size:22px;color:#8e8e93;flex:none">tüm gün</span>
+              <span style="flex:1;display:flex;align-items:center;gap:14px;background:${d.bg};color:${d.fg};border-radius:30px;padding:12px 22px;font-size:28px;font-weight:600;min-width:0"><span style="width:24px;height:24px;border-radius:6px;border:3px solid ${d.fg};flex:none"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></span></div>
+          </div></div>`;
+      return `<div style="position:absolute;left:0;right:0;top:0;height:${h + .5}px;overflow:hidden">${d.slot("s0")}</div>
+        <div style="position:absolute;left:0;right:0;top:${h}px;height:${h}px;overflow:hidden">${d.slot("s1")}</div>` +
+        (d.raw.eyebrow ? d.D("ustyazi", `left:150px;top:${h - 300}px`, `<span style="font:400 44px/1 ${SERIF};color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);white-space:nowrap">${d.eyebrow}</span>`) : "") +
+        d.D("takvimkart", `left:150px;top:${h - 230}px`, card);
+    }
+  },
+  {
+    id: "istek", name: "Paylaşım isteği",
+    fields: {
+      eyebrow: { label: "Başlık", def: "Fotoğraf paylaşımı" },
+      title: { label: "Açıklama", def: "Esma bir fotoğraf paylaşmak istiyor." },
+      footer: { label: "Butonlar", hint: "| ile ayır", def: "Reddet|Kabul Et" }
+    },
+    colors: { bg: ["Pencere", "#161616"], ac: ["Butonlar", "#2f8cff"] },
+    slots: () => [{ k: "ic", name: "Penceredeki fotoğraf" }],
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, w = 720, ph = Math.round(Math.min(760, A * .56)), [b0 = "", b1 = ""] = d.raw.footer.split("|").map(esc);
+      return d.D("pencere", `left:${(W - w) / 2}px;top:${s.t + (A - ph - 380) / 2}px`, `<div style="width:${w}px;background:${d.bg};border-radius:40px;overflow:hidden;font-family:${SANS};color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+          <div style="text-align:center;padding:40px 40px 34px"><div style="font-size:46px;font-weight:700;margin-bottom:12px">${d.eyebrow}</div><div style="font-size:31px;opacity:.9">${d.title}</div></div>
+          <div style="position:relative;height:${ph}px;overflow:hidden">${d.slot("ic")}</div>
+          <div style="display:flex;border-top:2px solid rgba(255,255,255,.14)"><div style="flex:1;text-align:center;padding:34px 10px;font-size:46px;color:${d.ac}">${b0}</div><div style="width:2px;background:rgba(255,255,255,.14)"></div><div style="flex:1;text-align:center;padding:34px 10px;font-size:46px;font-weight:700;color:${d.ac}">${b1}</div></div>
+        </div>`);
+    }
+  },
+  {
+    id: "secilen", name: "Fotoğraf seçimi",
+    fields: {
+      title: { label: "Başlık", def: "2 Fotoğraf Seçildi" },
+      eyebrow: { label: "Düğme", def: "Seçenekler" }
+    },
+    colors: { bg: ["Panel", "#1b1b19"], ac: ["İşaret", "#2f8cff"] },
+    slots: () => [{ k: "p0", name: "Sol fotoğraf" }, { k: "p1", name: "Ortadaki fotoğraf" }, { k: "p2", name: "Sağ fotoğraf" }],
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, pw = 860, rowH = Math.round(Math.min(700, A * .5)), top = s.t + (A - rowH - 220) / 2;
+      const check = on => on
+        ? `<span style="position:absolute;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;background:${d.ac};border:4px solid #fff;display:flex;align-items:center;justify-content:center">${ic(P.check, "#fff", 28, false, 3.4)}</span>`
+        : `<span style="position:absolute;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-sizing:border-box"></span>`;
+      const tile = (k, w, on, extra) => `<div style="position:relative;flex:none;width:${w}px;height:${rowH}px;border-radius:30px;overflow:hidden;${extra}">${d.slot(k)}${check(on)}</div>`;
+      return d.D("panel", `left:${(W - pw) / 2}px;top:${top}px`, `<div style="width:${pw}px;background:${d.bg};border-radius:46px;overflow:hidden;font-family:${SANS};color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.4);padding-bottom:22px">
+          <div style="display:flex;align-items:center;gap:26px;padding:30px 30px 26px">
+            <div style="position:relative;width:130px;height:130px;border-radius:20px;overflow:hidden;flex:none">${d.slot("p1")}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:38px;font-weight:600;margin-bottom:16px">${d.title}</div>
+              <span style="display:inline-block;padding:12px 26px;border-radius:40px;background:rgba(255,255,255,.12);font-size:30px">${d.eyebrow} ›</span></div>
+            <span style="width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex:none;font-size:58px;font-weight:300;line-height:1">×</span>
+          </div>
+          <div style="display:flex;gap:18px;margin-left:-60px;width:${pw + 120}px">${tile("p0", 220, true, "")}${tile("p1", 520, true, "")}${tile("p2", 220, false, "")}</div>
+        </div>`);
+    }
+  },
+  {
+    id: "mesajekran", name: "Mesaj ekranı", photo: false, noAna: true,
+    fields: {
+      body: { label: "Gelen mesajlar", hint: "Her satır bir balon", def: "selaaaam\nbugün ne giyiyorsun?", multi: 3 },
+      title: { label: "Yazdığın mesaj", def: "bugünkü havam" }
+    },
+    colors: { bg: ["Zemin", "#ffffff"], ac: ["Gönder düğmesi", "#1f8bff"] },
+    slots: () => [{ k: "f0", name: "1. fotoğraf" }, { k: "f1", name: "2. fotoğraf" }, { k: "f2", name: "3. fotoğraf" }],
+    render: (d, W, H, s) => {
+      const kbH = Math.round(Math.min(600, H * .42)), kbTop = H - s.b - kbH, boxH = 400, boxTop = kbTop - 40 - boxH;
+      const msgs = lines(d.raw.body).slice(0, 4);
+      const rows = ["qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"];
+      const keyH = Math.round((kbH - 60) / 4 - 16);
+      const key = (t, w, extra = "") => `<div style="flex:${w ? "none" : 1};${w ? `width:${w}px;` : ""}height:${keyH}px;border-radius:12px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:${Math.round(keyH * .42)}px;color:#111;${extra}">${t}</div>`;
+      const kb = `<div style="position:absolute;left:0;right:0;top:${kbTop}px;height:${kbH + s.b}px;background:#d1d3d9;padding:22px 8px 0;display:flex;flex-direction:column;gap:16px;font-family:${SANS}">
+          ${rows.map((r, i) => `<div style="display:flex;gap:9px;padding:0 ${i === 1 ? 30 : i === 2 ? 0 : 0}px">${i === 2 ? key("⇧", 110, "background:#adb1b9") : ""}${[...r].map(c => key(c)).join("")}${i === 2 ? key("⌫", 110, "background:#adb1b9") : ""}</div>`).join("")}
+          <div style="display:flex;gap:9px">${key("123", 200, "background:#adb1b9")}${key("boşluk")}${key("ara", 200, "background:#adb1b9")}</div></div>`;
+      const tile = k => `<div style="position:relative;flex:1;height:250px;border-radius:22px;overflow:hidden">${d.slot(k)}<span style="position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:rgba(60,60,60,.75);color:#fff;font-size:28px;line-height:40px;text-align:center">×</span></div>`;
+      return `<div style="position:absolute;inset:0;background:${d.bg}"></div>` +
+        d.D("mesajlar", `left:30px;top:${s.t + 50}px`, `<div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start;font-family:${SANS}">${msgs.map((m, i) => `<div style="position:relative;background:#e9e9eb;color:#111;font-size:40px;padding:18px 32px;border-radius:40px;max-width:760px">${esc(m)}${i === msgs.length - 1 ? `<span style="position:absolute;left:-6px;bottom:-2px;width:34px;height:34px;background:#e9e9eb;border-bottom-right-radius:28px"></span>` : ""}</div>`).join("")}</div>`) +
+        d.D("yazma", `left:30px;top:${boxTop}px`, `<div style="display:flex;align-items:flex-end;gap:22px;width:1020px;font-family:${SANS}">
+          <span style="width:76px;height:76px;border-radius:50%;background:#e9e9eb;flex:none;display:flex;align-items:center;justify-content:center;font-size:52px;color:#8e8e93;font-weight:300;margin-bottom:10px">+</span>
+          <div style="flex:1;border:2px solid #d5d5d9;border-radius:40px;padding:22px;background:#fff">
+            <div style="display:flex;gap:16px">${tile("f0")}${tile("f1")}${tile("f2")}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 6px 2px 12px"><span style="font-size:40px;color:#111">${d.title}</span>
+              <span style="width:64px;height:64px;border-radius:50%;background:${d.ac};display:flex;align-items:center;justify-content:center">${ic("M12 19V5M5 12l7-7 7 7", "#fff", 38, false, 2.8)}</span></div>
+          </div></div>`) + kb;
+    }
+  }
 
 ];
 
@@ -1015,11 +1147,12 @@ function T(id = state.tpl){
 const LABELS = { kart: "Liste kartı", not: "Not", konum: "Konum etiketi", etiket: "Etiket", zoom: "Zoom düğmeleri", baslik: "Başlık", hesap: "Hesap adı",
   foto: "Polaroid", yazi: "Kısa yazı", balon: "Mesaj balonu", pencere: "Pencere", ust: "Üst etiket", secim: "Seçili yazı", dusunce: "Düşünce balonu",
   sayac: "Sayaç", balon1: "Üst balon", balon2: "Alt balon", calar: "Müzik çalar", soz: "Şarkı sözü kartı", renk: "Renk kartları",
-  kamera: "Fotoğraf makinesi", yildiz: "Yıldız", kiraz: "Kiraz" };
+  kamera: "Fotoğraf makinesi", yildiz: "Yıldız", kiraz: "Kiraz",
+  sus: "Ortadaki süs", ustyazi: "Üst yazı", takvimkart: "Takvim kartı", panel: "Seçim paneli", mesajlar: "Gelen mesajlar", yazma: "Mesaj kutusu" };
 function labelOf(k){
   if (LABELS[k]) return LABELS[k];
-  const m = /^([kbe])(\d+)$/.exec(k);
-  if (m) return ({ k: "Kelime ", b: "Baloncuk ", e: "Saat etiketi " })[m[1]] + (+m[2] + 1);
+  const m = /^([kbed])(\d+)$/.exec(k);
+  if (m) return ({ k: "Kelime ", b: "Baloncuk ", e: "Saat etiketi ", d: "Renk damlası " })[m[1]] + (+m[2] + 1);
   return k;
 }
 function slotName(k){
@@ -1372,7 +1505,24 @@ function renderFields(){
     const inp = lab.querySelector("input"); inp.value = td[k];
     inp.addEventListener("input", () => { td[k] = inp.value; render(); thumbsSoon(); });
   });
+  if (tp.pick){ const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "Renkleri fotoğraftan al"; b.onclick = () => pickColors(tp); cBox.appendChild(b); }
   renderSlotsUI();
+}
+/* Fotoğrafın ilgili noktasından ortalama rengi al */
+async function pickColors(tp){
+  pushHistory();
+  const td = T();
+  for (const p of tp.pick){
+    const m = mediaOf(state.tpl, p.slot), src = (m.type === "video" ? m.poster : m.src) || SAMPLE;
+    try {
+      const im = await loadImg(src), c = document.createElement("canvas"); c.width = c.height = 1;
+      const x = c.getContext("2d"), sw = im.naturalWidth, sh = im.naturalHeight, r = Math.max(4, Math.min(sw, sh) * .06);
+      x.drawImage(im, sw * p.fx - r, sh * p.fy - r, 2 * r, 2 * r, 0, 0, 1, 1);
+      const px = x.getImageData(0, 0, 1, 1).data;
+      td[p.key] = "#" + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, "0")).join("");
+    } catch (e){}
+  }
+  renderFields(); render(); thumbsSoon();
 }
 function renderSlotsUI(){
   const tp = tplById(state.tpl);

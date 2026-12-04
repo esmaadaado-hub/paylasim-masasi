@@ -6,8 +6,8 @@ Instagram gönderi ve story'lerini şablonlarla hazırlayıp paylaşmadan önce 
 
 ## Neler var
 
-- **Masa:** 16 şablon (gönderi 4:5, 1:1, 3:4 ve story 9:16). Yazıları ve öğeleri önizlemede sürükleme, iki parmakla büyütüp küçültme, silme, geri getirme ve geri alma.
-- **Video:** “Günün saatleri” ve “İki kare” şablonlarına video konabilir, sonuç video olarak kaydedilir.
+- **Masa:** 21 şablon (gönderi 4:5, 1:1, 3:4 ve story 9:16). Yazıları ve öğeleri önizlemede sürükleme, iki parmakla büyütüp küçültme, silme, geri getirme ve geri alma.
+- **Video:** “Günün saatleri”, “İki kare” ve “Takvim kartı” şablonlarına video konabilir, sonuç video olarak kaydedilir.
 - **Haftalık plan:** Görselli hafta takvimi, önerilen haftalık ritim, içerik temaları, kontrol listesi ve haftanın sonuçları.
 - **Kaydetme:** PNG ya da video; telefonda paylaşım menüsünden “Resmi Kaydet”.
 
