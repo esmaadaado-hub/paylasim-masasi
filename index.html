@@ -401,7 +401,7 @@ body:not([data-app="plan"]) #plan-view{display:none}
 <section class="hero grid">
   <h1>Paylaşım Masası<i>.</i></h1>
   <p class="sub">Gönderini ve story'ni paylaşmadan önce akışta nasıl duracağını gör.</p>
-  <p class="meta">27 şablon · Gönderi 1080×1350 · Story 1080×1920</p>
+  <p class="meta">28 şablon · Gönderi 1080×1350 · Story 1080×1920</p>
 </section>
 
 <div class="work grid">
@@ -1038,47 +1038,40 @@ const TEMPLATES = [
   {
     id: "kamera", name: "Fotoğraf makinesi", photo: false, noAna: true,
     fields: {
-      eyebrow: { label: "Makine yazısı", def: "Kamera" }
+      eyebrow: { label: "Makine yazısı", hint: "Sol üstteki marka yeri, boş bırakılabilir", def: "Kamera" }
     },
-    colors: { bg: ["Gövde", "#86857f"], ac: ["Süs", "#f2c53d"] },
-    slots: () => [{ k: "ust", name: "Üst arka plan" }, { k: "alt", name: "Alt fotoğraf" }],
+    colors: { bg: ["Gövde", "#1b1b1c"] },
+    slots: () => [{ k: "ust", name: "Üst arka plan" }, { k: "ekran", name: "Makinenin ekranı" }, { k: "alt", name: "Alt fotoğraf" }],
     render: (d, W, H, s) => {
-      const h = Math.round(H / 2), A = H - s.t - s.b, CW = 640, CH = 880;
-      const u = Math.min(1, A * .74 / CH), cw = CW * u, ch = CH * u;
-      const top = s.t + (A - ch) / 2, left = (W - cw) / 2;
-      const circ = (x, y, r, bg, extra = "") => `<div style="position:absolute;left:${x - r / 2}px;top:${y - r / 2}px;width:${r}px;height:${r}px;border-radius:50%;background:${bg};${extra}"></div>`;
-      const btn = (x, y, r) => circ(x, y, r + 22, "linear-gradient(150deg,#a9a8a2,#6c6b66)", "box-shadow:inset 0 2px 3px rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.35)") +
-        circ(x, y, r, "radial-gradient(circle at 40% 35%,#e6e6e2,#9a9994 60%,#6e6d68)", "box-shadow:inset 0 -3px 5px rgba(0,0,0,.35)");
-      const holes = [[0, 0], [26, -10], [52, -20], [10, 26], [36, 16], [20, 52], [46, 42]].map(([x, y]) => circ(410 + x, 735 + y, 13, "#3b3a37", "box-shadow:inset 0 2px 2px rgba(0,0,0,.6)")).join("");
-      const grooves = [...Array(7)].map((_, i) => `<div style="position:absolute;left:8px;right:8px;top:${18 + i * 24}px;height:3px;background:rgba(0,0,0,.28);border-bottom:1px solid rgba(255,255,255,.25)"></div>`).join("");
+      const h = Math.round(H / 2), CW = 776, CH = 508, u = Math.min(.76, (h - s.t - 60) / CH), cw = CW * u, ch = CH * u;
+      const top = Math.max(s.t + 30, (h - ch) / 2), left = (W - cw) / 2;
+      const box = (x, y, w, hh, css, inner = "") => `<div style="position:absolute;box-sizing:border-box;left:${x}px;top:${y}px;width:${w}px;height:${hh}px;${css}">${inner}</div>`;
+      const circ = (cx, cy, r, css, inner = "") => box(cx - r, cy - r, 2 * r, 2 * r, "border-radius:50%;" + css, inner);
+      const mid = (x, y, w, t, px) => box(x - w / 2, y - px * .6, w, px * 1.2, `text-align:center;white-space:nowrap;color:#e9e9ea;font:600 ${px}px/1.2 ${SANS}`, t);
+      const key = "background:linear-gradient(145deg,#3a3a3c,#151516);border:2px solid #4a4a4d";
+      const svg = (cx, cy, z, p) => box(cx - z / 2, cy - z / 2, z, z, "", `<svg style="display:block" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="#e9e9ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`);
+      const holes = [[0, 0], [14, -9], [28, -2], [-12, 10], [8, 12], [24, 14], [2, 25], [17, 27]].map(([x, y]) => circ(620 + x, 190 + y, 3.5, "background:#050505")).join("");
       const cam = `<div style="position:relative;width:${CW}px;height:${CH}px;transform:scale(${u});transform-origin:0 0">
-          <div style="position:absolute;right:-16px;top:620px;width:34px;height:150px;border-radius:12px;background:linear-gradient(90deg,#55544f,#b8b7b1 45%,#5b5a55)"></div>
-          <div style="position:absolute;inset:0;border-radius:44px;background:linear-gradient(160deg,#b4b3ad 0%,${d.bg} 30%,#5f5e59 100%);box-shadow:0 22px 50px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.4),inset 0 -4px 8px rgba(0,0,0,.35)"></div>
-          <div style="position:absolute;left:22px;top:22px;width:480px;height:540px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(0,0,0,.08));box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)"></div>
-          <div style="position:absolute;left:62px;top:62px;width:396px;height:472px;border-radius:8px;background:#2b2a27;padding:12px;box-sizing:border-box;box-shadow:0 0 0 6px rgba(0,0,0,.15),inset 0 2px 6px rgba(0,0,0,.6)">
-            <div style="position:relative;width:100%;height:100%;overflow:hidden;border-radius:3px">${d.slot("alt")}</div></div>
-          <div style="position:absolute;left:520px;top:60px;width:96px;height:300px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(0,0,0,.1));box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)"></div>
-          <div style="position:absolute;left:568px;top:210px;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font:700 40px Georgia,'Times New Roman',serif;color:#3a3935;letter-spacing:.02em">${d.eyebrow}</div>
-          <div style="position:absolute;left:512px;top:372px;width:112px;height:200px;border-radius:16px;background:linear-gradient(160deg,#a8a7a1,#6b6a65);box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 2px 3px rgba(0,0,0,.3)"></div>
-          ${circ(568, 448, 94, "radial-gradient(circle at 38% 32%,#5a5a58,#111 70%)", "box-shadow:0 0 0 6px #8d8c86,0 3px 6px rgba(0,0,0,.5)")}
-          ${circ(546, 530, 22, "#2f2e2b")}${circ(590, 530, 22, "#2f2e2b")}
-          <div style="position:absolute;left:22px;right:22px;top:584px;height:3px;background:rgba(0,0,0,.22);border-bottom:1px solid rgba(255,255,255,.25)"></div>
-          ${btn(105, 662, 62)}${btn(415, 662, 62)}${btn(95, 800, 50)}
-          ${circ(260, 745, 260, "radial-gradient(circle,#4b4a46 0 47%,#8c8b85 48% 49%,transparent 50%),conic-gradient(from 20deg,#d9d9d4,#7c7b76,#f0f0ec,#85847f,#d9d9d4,#7c7b76,#f0f0ec,#85847f,#d9d9d4)", "box-shadow:0 0 0 12px #75746f,0 3px 8px rgba(0,0,0,.4)")}
-          ${circ(260, 745, 92, "radial-gradient(circle at 40% 35%,#d6d5d0,#8e8d88 70%)", "box-shadow:0 0 0 6px #5b5a56")}
-          ${[[260, 640], [260, 850], [155, 745], [365, 745]].map(([x, y]) => circ(x, y, 9, "#2f2e2b")).join("")}
+          ${box(528, -16, 112, 30, "border-radius:12px 12px 0 0;background:linear-gradient(90deg,#0c0c0d,#4b4b4e 45%,#0c0c0d)")}
+          ${box(0, 0, CW, CH, `border-radius:30px;background:${d.bg};border:3px solid #39393b;box-shadow:0 18px 40px rgba(0,0,0,.45)`)}
+          ${box(3, 3, CW - 6, CH - 6, "border-radius:27px;background:linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.04) 7%,rgba(0,0,0,0) 45%,rgba(0,0,0,.35) 100%)")}
+          ${box(32, 68, 556, 414, "border-radius:14px;background:#070708;border:2px solid #2d2d2f")}
+          ${box(70, 92, 480, 364, "overflow:hidden;background:#222", d.slot("ekran"))}
+          ${d.raw.eyebrow ? box(60, 20, 460, 42, "white-space:nowrap;color:#f2f2f2;font:700 34px/42px 'Libre Baskerville',Georgia,serif;letter-spacing:-.02em", d.eyebrow) : ""}
+          ${box(616, 26, 146, 100, "border-radius:10px;background:linear-gradient(160deg,#2a2a2c,#111112);border:2px solid #3b3b3e")}
           ${holes}
-          <div style="position:absolute;left:520px;top:612px;width:82px;height:200px;border-radius:14px;background:linear-gradient(90deg,#8e8d87,#cfcec9 50%,#8a8984);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)">${grooves}</div>
-          ${circ(492, 640, 14, "#3d6fb0")}${circ(492, 700, 14, "#b23a3a")}${circ(492, 770, 18, "#b23a3a")}
-          <div style="position:absolute;left:390px;top:812px;width:200px;height:68px;border-radius:100px 100px 0 0;background:rgba(0,0,0,.12)"></div>
+          ${circ(722, 186, 27, key)}${box(708, 176, 28, 20, "border:2.5px solid #6fb7e8;border-radius:3px")}${svg(722, 186, 14, `<path d="M8 4l12 8-12 8z" fill="#6fb7e8" stroke="none"/>`)}
+          ${circ(682, 312, 76, "background:linear-gradient(145deg,#39393b,#0d0d0e);border:3px solid #515154")}
+          ${circ(682, 312, 33, "background:linear-gradient(145deg,#333335,#19191a);border:2px solid #5a5a5d")}
+          ${mid(682, 305, 64, "FUNC.", 14)}${mid(682, 321, 64, "SET", 14)}${mid(682, 364, 80, "DISP.", 16)}
+          ${svg(682, 258, 26, `<circle cx="12" cy="12" r="2.6" fill="#e9e9ea" stroke="none"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4 4.5a10.6 10.6 0 0 0 0 15M20 4.5a10.6 10.6 0 0 1 0 15"/>`)}
+          ${svg(735, 312, 24, `<path d="M13 2 5 14h6l-1 8 9-12h-6z" fill="#e9e9ea" stroke="none"/>`)}
+          ${svg(629, 312, 26, `<circle cx="12" cy="6.5" r="3.5" fill="#e9e9ea" stroke="none"/><circle cx="7.8" cy="9" r="3" fill="#e9e9ea" stroke="none"/><circle cx="16.2" cy="9" r="3" fill="#e9e9ea" stroke="none"/><path d="M12 10v11M12 20c-4 0-6-2-7-5M12 20c4 0 6-2 7-5"/>`)}
+          ${circ(638, 430, 30, key)}${mid(638, 430, 60, "DISP.", 16)}${circ(726, 430, 30, key)}${mid(726, 430, 60, "MENU", 16)}
         </div>`;
       return `<div style="position:absolute;left:0;right:0;top:0;height:${h}px;overflow:hidden">${d.slot("ust")}</div>
         <div style="position:absolute;left:0;right:0;top:${h}px;bottom:0;overflow:hidden">${d.slot("alt")}</div>` +
-        d.D("kamera", `left:${left}px;top:${top}px`, `<div style="width:${cw}px;height:${ch}px">${cam}</div>`) +
-        d.D("yildiz", `left:${left + cw - 40 * u}px;top:${top - 50 * u}px`, `<span style="font:400 ${100 * u}px/1 ${SANS};color:${d.ac};text-shadow:0 2px 6px rgba(0,0,0,.25)">✦</span>`) +
-        d.D("kiraz", `left:${left - 70 * u}px;top:${top + ch - 120 * u}px`, `<div style="position:relative;width:${110 * u}px;height:${110 * u}px">
-          <svg style="position:absolute;left:0;top:0" width="${110 * u}" height="${70 * u}" viewBox="0 0 110 70"><path d="M30 64 C40 30 60 12 80 6 M80 64 C78 36 80 20 80 6" stroke="#5a7d2a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-          <div style="position:absolute;left:${8 * u}px;top:${54 * u}px;width:${46 * u}px;height:${46 * u}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)"></div><div style="position:absolute;left:${56 * u}px;top:${56 * u}px;width:${46 * u}px;height:${46 * u}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#b3141b)"></div></div>`);
+        d.D("kamera", `left:${left}px;top:${top}px`, `<div style="width:${cw}px;height:${ch}px">${cam}</div>`);
     }
   }
 ,
@@ -1257,6 +1250,27 @@ const TEMPLATES = [
         d.D("deklansor", `left:${(W - sh) / 2}px;top:${shTop}px`, shutter);
     }
   },
+  {
+    id: "izgara", name: "Sade ızgara",
+    fields: {
+      title: { label: "Yakınlaştırma", hint: "Boşlukla ayır, sonunda × olan seçili görünür", def: "0,5 1,6× 2 5" }
+    },
+    colors: { fg: ["Izgara ve sayılar", "#ffffff"], bg: ["Seçili daire", "#2e2e2e"] },
+    render: (d, W, H, s) => {
+      const A = H - s.t - s.b, zs = 100;
+      let grid = "";
+      [1, 2].forEach(i => {
+        grid += `<div style="position:absolute;top:0;bottom:0;left:${W * i / 3 - 1}px;width:2px;background:${d.fg};opacity:.6"></div>`;
+        grid += `<div style="position:absolute;left:0;right:0;top:${H * i / 3 - 1}px;height:2px;background:${d.fg};opacity:.6"></div>`;
+      });
+      const zv = (d.raw.title || "").split(/\s+/).filter(Boolean).slice(0, 6);
+      const zoom = `<div style="display:inline-flex;gap:30px;align-items:center;font-family:${SANS}">${zv.map(z => /[×x]$/.test(z)
+          ? `<span style="height:${zs}px;min-width:${zs}px;padding:0 16px;box-sizing:border-box;border-radius:${zs / 2}px;background:${hexA(d.bg, .62)};color:${d.fg};display:inline-flex;align-items:center;justify-content:center;gap:5px;font:500 36px ${SANS}">${esc(z.replace(/[×x]$/, ""))}<span style="font-size:28px">×</span></span>`
+          : `<span style="min-width:56px;text-align:center;color:${d.fg};font:500 36px ${SANS};text-shadow:0 1px 4px rgba(0,0,0,.35)">${esc(z)}</span>`).join("")}</div>`;
+      return `<div style="position:absolute;inset:0;pointer-events:none">${grid}</div>` +
+        (zv.length ? d.D("zoom", `left:0;right:0;top:${Math.round(H - s.b - A * .085 - zs / 2)}px;text-align:center`, zoom) : "");
+    }
+  },
   modTpl(false),
   modTpl(true),
   {
@@ -1358,7 +1372,7 @@ function T(id = state.tpl){
   }
   const t = state.t[id];
   if (!t.media) t.media = {};
-  if (id === "kamera" && t.bg === "#d6d6d6"){ t.bg = "#86857f"; ["post", "story"].forEach(m => { if (t.off && t.off[m]) delete t.off[m].kamera; }); }
+  if (id === "kamera" && (t.bg === "#d6d6d6" || t.bg === "#86857f")){ t.bg = "#1b1b1c"; ["post", "story"].forEach(m => { if (t.off && t.off[m]) delete t.off[m].kamera; }); }
   if (!t.off) t.off = { post: {}, story: {} };
   ["post", "story"].forEach(m => { if (!t.off[m]) t.off[m] = {}; });
   Object.entries(tplById(id).colors).forEach(([k, v]) => { if (t[k] == null) t[k] = v[1]; });
